@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bliss Tiers · Local data editor</title>
+<link rel="stylesheet" href="../docs/styles.css">
+<style>
+body{padding:25px}main{max-width:950px;padding:0;margin:auto}.editor-panel{padding:18px;margin:17px 0}.editor-panel h2{margin:0 0 15px}.editor-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:end}.editor-form .field{min-width:0}.editor-form .button{justify-content:center;height:41px}.editor-list{margin-top:16px}.editor-list .result-row{padding:10px 0}.editor-list button{background:#39283c;border:1px solid #59405a;color:#edd1ee;border-radius:7px;padding:6px 9px}.editor-list small{overflow-wrap:anywhere}.full{grid-column:1/-1}.notice{margin:15px 0;color:#a6e2d0;min-height:1.55em}.file-input{max-width:100%;margin:12px 0;color:var(--muted)}.danger{color:#f2a6a6}@media(max-width:650px){body{padding:14px}.editor-form{grid-template-columns:1fr}}
+</style>
+<script src="../docs/data.js" defer></script>
+<script defer src="editor.js"></script>
+</head>
+<body><main>
+<div class="page-heading"><h1>Bliss Tiers data editor</h1><p>Local editing utility · export public rankings data for GitHub Pages.</p></div>
+<div class="info-box"><strong>Offline editor only.</strong> This tool does not log in, publish, or connect to a server. It edits a copy of the public data. Never enter private details or unrevealed gamemodes here.</div>
+<p class="notice" role="status" id="notice"></p>
+<div class="actions"><button id="export" class="button primary">Download updated data.js</button><a href="../docs/index.html" class="button secondary">Open website</a></div>
+<label class="field" style="margin-top:16px">Import an existing Bliss Tiers data.js file<input class="file-input" id="import" type="file" accept=".js,.json" style="height:auto"></label>
+<section class="panel editor-panel"><h2>Settings</h2><form id="settings" class="editor-form"><label class="field">Season name<input name="season" required maxlength="45"></label><label class="field">Discord invite URL (optional)<input type="url" name="discordUrl" placeholder="https://discord.gg/…"></label><button class="button secondary" type="submit">Apply settings</button></form></section>
+<section class="panel editor-panel"><h2>Published gamemodes</h2><form id="modeForm" class="editor-form"><label class="field">Gamemode name<input name="name" required maxlength="45"></label><label class="field">Short public description<input name="description" maxlength="160"></label><button class="button secondary" type="submit">Add gamemode</button></form><div class="editor-list" id="modeList"></div></section>
+<section class="panel editor-panel"><h2>Testers</h2><form id="testerForm" class="editor-form"><label class="field">Minecraft username<input name="name" required pattern="[A-Za-z0-9_]{3,16}" maxlength="16"></label><label class="field">Region<select name="region"><option>EU</option><option>NA</option><option>SA</option><option>AS</option><option>ME</option><option>AU</option><option>AF</option></select></label><button class="button secondary" type="submit">Add tester</button></form><div class="editor-list" id="testerList"></div></section>
+<section class="panel editor-panel"><h2>Verified test results</h2><form id="resultForm" class="editor-form"><label class="field">Minecraft username<input name="player" required pattern="[A-Za-z0-9_]{3,16}" maxlength="16"></label><label class="field">Gamemode<select name="mode" required id="modeSelect"></select></label><label class="field">Tier<select name="tier"><option>HT1</option><option>LT1</option><option>HT2</option><option>LT2</option><option>HT3</option><option>LT3</option><option>HT4</option><option>LT4</option><option>HT5</option><option>LT5</option></select></label><label class="field">Region<select name="region"><option>EU</option><option>NA</option><option>SA</option><option>AS</option><option>ME</option><option>AU</option><option>AF</option></select></label><label class="field">Test date<input type="date" name="date" required></label><label class="field">Tester<select name="tester" id="testerSelect"><option value="">Not listed</option></select></label><button class="button secondary full" type="submit">Add verified result</button></form><div class="editor-list" id="resultList"></div></section>
+<p class="footer">Export and replace docs/data.js in your GitHub repository to make these changes visible.</p>
+</main></body></html>

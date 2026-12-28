@@ -1,0 +1,235 @@
+"use strict";
+(() => {
+  const raw = window.BLISS_DATA || {};
+  const data = {
+    season: String(raw.season || "Pre-season"),
+    gamemodes: (Array.isArray(raw.gamemodes) ? raw.gamemodes : []).filter(m => m && m.id && m.name && m.published === true),
+    testers: (Array.isArray(raw.testers) ? raw.testers : []).filter(t => t && t.name),
+    results: (Array.isArray(raw.results) ? raw.results : []).filter(r => r && r.player && r.mode && r.tier && r.region && r.date)
+  };
+  const points = { HT1:60, LT1:45, HT2:30, LT2:20, HT3:12, LT3:8, HT4:5, LT4:4, HT5:2, LT5:1 };
+  const regions = ["EU","NA","SA","AS","ME","AU","AF"];
+  const tierNames = Object.keys(points);
+  const modeById = new Map(data.gamemodes.map(m => [m.id, m]));
+  const validResults = data.results.filter(r => modeById.has(r.mode) && Object.hasOwn(points, r.tier) && regions.includes(r.region) && !Number.isNaN(Date.parse(r.date)));
+  const latestResults = [...validResults].sort((a,b) => Date.parse(b.date)-Date.parse(a.date));
+  const routes = { overview:"Overview", rankings:"Leaderboard", gamemodes:"Gamemodes", results:"Test results", testers:"Testers", tiers:"Tier guide" };
+  const view = document.querySelector("#view");
+  const crumb = document.querySelector("#crumb");
+  const dialog = document.querySelector("#playerDialog");
+  const sidebar = document.querySelector("#sidebar");
+  const backdrop = document.querySelector("#backdrop");
+  const menuToggle = document.querySelector("#menuToggle");
+  let searchFocus = false;
+  let rankingMode = "all";
+  let rankingRegion = "all";
+  let rankingQuery = "";
+  let rankingTier = "all";
+  let resultRegion = "all";
+  let resultMode = "all";
+  const e = (tag, cls, txt) => { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; };
+  const add = (parent,...children) => { for (const child of children) parent.append(child); return parent; };
+  const link = (text, href, cls="textlink") => { const a = e("a",cls,text); a.href = href; return a; };
+  const dateLabel = value => new Intl.DateTimeFormat("en",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(value));
+  const playerKey = name => String(name).trim().toLowerCase();
+  const badge = tier => e("span","tier "+tier.toLowerCase(),tier);
+  const avatar = name => e("span","avatar",String(name).trim().slice(0,2).toUpperCase());
+  const empty = (icon,title,description,action) => {
+    const node = add(e("div","empty"), e("div","empty-icon",icon), e("h3","",title), e("p","",description));
+    if(action) add(node,link(action[0],action[1]));
+    return node;
+  };
+  function buildPlayers(results=latestResults) {
+    // Each player contributes their latest verified result per mode, not cumulative tests.
+    const all = new Map();
+    for(const result of results) {
+      const key = playerKey(result.player);
+      if(!all.has(key)) all.set(key,{name:result.player,region:result.region,tiers:new Map()});
+      const p=all.get(key);
+      if(!p.tiers.has(result.mode)) p.tiers.set(result.mode,result);
+    }
+    return [...all.values()].map(p => ({
+      ...p, total:[...p.tiers.values()].reduce((sum,r)=>sum+points[r.tier],0),
+      best:[...p.tiers.values()].sort((a,b)=>points[b.tier]-points[a.tier])[0]
+    })).sort((a,b)=>b.total-a.total || a.name.localeCompare(b.name,undefined,{sensitivity:"base"}));
+  }
+  const players = buildPlayers();
+  function playerButton(name) {
+    const button=add(e("button","player-button"),avatar(name),e("span","",name));
+    button.type="button"; button.addEventListener("click",()=>showPlayer(name)); return button;
+  }
+  function showPlayer(name) {
+    const p = players.find(p=>playerKey(p.name)===playerKey(name));
+    if(!p) return;
+    document.querySelector("#playerTitle").textContent=p.name;
+    const body=document.querySelector("#playerContent");body.replaceChildren();
+    const meta=add(e("div"),e("strong","",p.total+" pts"),e("p","",p.region+" · "+p.tiers.size+" ranked gamemode"+(p.tiers.size!==1?"s":"")));
+    add(body,add(e("div","profile-summary"),avatar(p.name),meta));
+    const list=e("div","panel");
+    for(const r of p.tiers.values()) add(list,add(e("div","result-row"),e("div","result-detail",modeById.get(r.mode).name),badge(r.tier),e("span","result-date",dateLabel(r.date))));
+    add(body,list);
+    if(!dialog.open) dialog.showModal();
+  }
+  function tableHeader(labels) {
+    const row=e("tr");for(const label of labels){const th=e("th","",label);th.scope="col";add(row,th)}return add(e("thead"),row);
+  }
+  function leaderboard(list,{mode="all",preview=false,filtered=false}={}) {
+    const table=e("table");
+    add(table,tableHeader(mode==="all"?["Rank","Player","Region","Best tier","Modes","Points"]:["Rank","Player","Region","Tier","Points"]));
+    const body=e("tbody");
+    list.forEach((p,index)=>{
+      const row=e("tr");
+      const rank=p.rank || index+1;
+      add(row,e("td","number",String(rank).padStart(2,"0")),add(e("td"),playerButton(p.name)),e("td","",p.region),add(e("td"),badge(p.best.tier)));
+      if(mode==="all") add(row,e("td","",p.tiers.size.toString()));
+      add(row,e("td","number",p.total.toString()));add(body,row);
+    });
+    add(table,body);
+    const wrapper=add(e("div","table-wrap"),table);const fragment=document.createDocumentFragment();add(fragment,wrapper);
+    if(!list.length) add(fragment,filtered?empty("⌕","No matching players","Try another username, region or tier."):empty("▥","The ladder is waiting","No verified players have been ranked yet.",preview?["Explore gamemodes →","#gamemodes"]:undefined));
+    return fragment;
+  }
+  function pageHeader(title,description) {return add(e("div","page-heading"),e("h1","",title),e("p","",description));}
+  function resultList(list,limit=Infinity) {
+    if(!list.length)return empty("◷","No test results yet","Verified results will appear here once testing begins.");
+    const wrapper=e("div");
+    for(const r of list.slice(0,limit)) {
+      const detail=add(e("div","result-detail"),playerButton(r.player),e("small","",modeById.get(r.mode).name+" · "+r.region+(r.tester?" · "+r.tester:"")));
+      add(wrapper,add(e("div","result-row"),detail,badge(r.tier),e("span","result-date",dateLabel(r.date))));
+    }
+    return wrapper;
+  }
+  function testerList(list,compact=false) {
+    if(!list.length)return empty("✦","No testers listed","The tester roster will appear when the season opens.");
+    const wrap=e("div",compact?"":"tester-grid");
+    for(const t of list) {
+      const count=validResults.filter(r=>r.tester && playerKey(r.tester)===playerKey(t.name)).length;
+      if(compact) {
+        const description=add(e("div","result-detail"),e("strong","",t.name),e("small","",t.region||"Tester"));
+        add(wrap,add(e("div","result-row"),avatar(t.name),description,e("span","pill green",count+" tests")));
+      } else {
+        const heading=add(e("div","tester-header"),avatar(t.name),add(e("div"),e("h2","",t.name),e("p","",t.role||"Tester")));
+        add(wrap,add(e("article","tester-card"),heading,add(e("div","tester-meta"),e("span","pill",t.region||"Global"),e("span","pill green",count+" verified tests"))));
+      }
+    }
+    return wrap;
+  }
+  function renderOverview() {
+    add(view,document.querySelector("#overviewTemplate").content.cloneNode(true));
+    const seasonMark=view.querySelector(".eyebrow");
+    seasonMark.replaceChildren(e("span","signal"),document.createTextNode(data.season.toUpperCase()));
+    const stats=view.querySelector("#stats");
+    for(const [icon,value,label] of [["♙",players.length,"Ranked players"],["◆",data.gamemodes.length,"Released modes"],["◷",validResults.length,"Test results"],["✦",data.testers.length,"Testers"]]){
+      add(stats,add(e("article","stat"),e("div","stat-icon",icon),add(e("div"),e("div","stat-value",String(value)),e("div","stat-label",label))));
+    }
+    add(view.querySelector("#overviewLeaderboard"),leaderboard(players.slice(0,5),{preview:true}));
+    add(view.querySelector("#overviewResults"),resultList(latestResults,4));
+    add(view.querySelector("#overviewTesters"),testerList(data.testers.slice(0,4),true));
+    if(data.gamemodes.length) {
+      const launch=view.querySelector(".launch-card");launch.replaceChildren();
+      add(launch,add(e("div","launch-top"),e("span","lockmark","◆"),e("span","pill green","RELEASED")),add(e("div"),e("h2","",data.gamemodes.length+" gamemode"+(data.gamemodes.length!==1?"s":"")+" available"),e("p","Explore the current ladder and find your next challenge.")),link("Browse gamemodes →","#gamemodes"));
+    }
+  }
+  function selectField(label,values,current,listener) {
+    const l=add(e("label","field"),e("span","",label));
+    const select=e("select");
+    for(const [key,name] of values){const option=e("option","",name);option.value=key;add(select,option)}
+    select.value=current;select.addEventListener("change",()=>listener(select.value));add(l,select);return l;
+  }
+  const modesOptions=()=>[["all","Overall"],...data.gamemodes.map(m=>[m.id,m.name])];
+  const regionOptions=[["all","All regions"],...regions.map(region=>[region,region])];
+  function renderRankings() {
+    add(view,pageHeader("Leaderboard","Explore the latest player rankings. Filter by gamemode, region or tier."));
+    const panel=e("section","panel");const filters=e("div","filters");
+    const search=e("input");search.type="search";search.id="playerSearch";search.placeholder="Search username…";search.value=rankingQuery;
+    const searchLabel=add(e("label","field search"),e("span","","Player"),search);
+    const content=e("div");const count=e("span","count");
+    const update=()=>{
+      let list=rankingMode==="all"?players:buildPlayers(latestResults.filter(r=>r.mode===rankingMode));
+      list=list.map((p,i)=>({...p,rank:i+1}));
+      list=list.filter(p=>(rankingRegion==="all"||p.region===rankingRegion)&&(rankingTier==="all"||p.best.tier===rankingTier)&&playerKey(p.name).includes(playerKey(rankingQuery)));
+      count.textContent=list.length+" player"+(list.length!==1?"s":"");
+      content.replaceChildren(leaderboard(list,{mode:rankingMode,filtered:rankingRegion!=="all"||rankingTier!=="all"||rankingQuery.trim()!==""}));
+    };
+    search.addEventListener("input",()=>{rankingQuery=search.value;update()});
+    add(filters,searchLabel,selectField("Gamemode",modesOptions(),rankingMode,v=>{rankingMode=v;update()}),selectField("Region",regionOptions,rankingRegion,v=>{rankingRegion=v;update()}),selectField("Tier",[["all","All tiers"],...tierNames.map(t=>[t,t])],rankingTier,v=>{rankingTier=v;update()}),count);
+    add(panel,filters,content);add(view,panel);
+    add(view,add(e("div","info-box"),e("strong","","How points work"),e("p","","Overall rankings add the points from each player's latest verified result per released gamemode. View the tier guide for the current point values."),link("View tier guide →","#tiers")));
+    update();
+    if(searchFocus){searchFocus=false;requestAnimationFrame(()=>search.focus())}
+  }
+  function renderGamemodes() {
+    add(view,pageHeader("Gamemodes","Discover the custom PvP gamemodes as they become available."));
+    if(!data.gamemodes.length) {
+      const content=add(e("div"),e("span","pill purple","COMING SOON"),e("h2","","Something new is on the horizon."),e("p","","Bliss Tiers is preparing its first collection of custom gamemodes. The names, rules and rankings will be revealed here when they are ready."));
+      add(view,add(e("div","reveal-panel"),content,add(e("div","reveal-art"),add(e("div"),e("span","","?")))));
+      add(view,add(e("section","panel"),empty("◇","No gamemodes revealed","Check back for announcements.")));
+    } else {
+      const grid=e("div","mode-grid");
+      for(const m of data.gamemodes) {
+        const c=add(e("article","mode-card"),e("span","mode-icon",m.icon||"◆"),e("h2","",m.name),e("p","",m.description||"Competitive PvP gamemode."));
+        const a=link("View rankings →","#rankings");a.addEventListener("click",()=>{rankingMode=m.id;rankingQuery="";rankingTier="all";rankingRegion="all"});
+        add(c,e("span","pill green","RELEASED"),a);add(grid,c);
+      }add(view,grid);
+    }
+  }
+  function renderResults() {
+    add(view,pageHeader("Test results","Track verified tier updates from across all released gamemodes."));
+    const panel=e("section","panel"), filters=e("div","filters"), list=e("div"), count=e("span","count");
+    const update=()=>{
+      const results=latestResults.filter(r=>(resultMode==="all"||r.mode===resultMode)&&(resultRegion==="all"||r.region===resultRegion));
+      count.textContent=results.length+" result"+(results.length!==1?"s":"");
+      list.replaceChildren(resultList(results));
+    };
+    add(filters,selectField("Gamemode",[["all","All gamemodes"],...data.gamemodes.map(m=>[m.id,m.name])],resultMode,v=>{resultMode=v;update()}),selectField("Region",regionOptions,resultRegion,v=>{resultRegion=v;update()}),count);
+    add(view,add(panel,filters,list));update();
+  }
+  function renderTesters() {
+    add(view,pageHeader("Testers","The community members responsible for verified tier tests."));
+    if(data.testers.length) add(view,testerList(data.testers));else add(view,add(e("section","panel"),testerList([])));
+  }
+  function renderTiers() {
+    add(view,pageHeader("Tier guide","Understand the ranking system and overall point values."));
+    const grid=e("div","tier-guide");
+    const titles={1:"Tier 1",2:"Tier 2",3:"Tier 3",4:"Tier 4",5:"Tier 5"};
+    for(let i=1;i<=5;i++){
+      const c=add(e("article","guide-card"),e("h2","",titles[i]));
+      for(const tier of ["HT"+i,"LT"+i]) add(c,add(e("div","guide-row"),badge(tier),e("span","",points[tier]+" pts")));
+      add(grid,c);
+    }
+    add(view,grid,add(e("div","info-box"),e("strong","","HT = High Tier · LT = Low Tier"),e("p","","HT1 is the highest rank; LT5 is the entry-level rank. Each released gamemode has its own tier ladder. These point values are provisional for pre-season and may be adjusted before launch.")));
+  }
+  const renderers={overview:renderOverview,rankings:renderRankings,gamemodes:renderGamemodes,results:renderResults,testers:renderTesters,tiers:renderTiers};
+  function render() {
+    const hash=location.hash.slice(1).toLowerCase();const route=Object.hasOwn(routes,hash)?hash:"overview";
+    crumb.textContent=routes[route];
+    document.title=routes[route]+" · Bliss Tiers";
+    for(const nav of document.querySelectorAll(".navlink")) { const active=nav.dataset.route===route;nav.classList.toggle("active",active);if(active)nav.setAttribute("aria-current","page");else nav.removeAttribute("aria-current");}
+    view.replaceChildren();renderers[route]();closeMenu();
+    window.scrollTo(0,0);
+  }
+  function closeMenu(){sidebar.classList.remove("open");backdrop.hidden=true;menuToggle.setAttribute("aria-expanded","false");menuToggle.setAttribute("aria-label","Open menu");}
+  function focusSearch(){
+    if(location.hash.toLowerCase()==="#rankings")document.querySelector("#playerSearch")?.focus();
+    else {searchFocus=true;location.hash="rankings"}
+  }
+  menuToggle.addEventListener("click",()=>{
+    if(sidebar.classList.contains("open"))closeMenu();
+    else {sidebar.classList.add("open");backdrop.hidden=false;menuToggle.setAttribute("aria-expanded","true");menuToggle.setAttribute("aria-label","Close menu");}
+  });
+  backdrop.addEventListener("click",closeMenu);
+  for(const nav of document.querySelectorAll(".navlink")) nav.addEventListener("click",closeMenu);
+  document.querySelector("#globalSearch").addEventListener("click",focusSearch);
+  document.querySelector("#closeDialog").addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("click",event=>{if(event.target===dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close()}});
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape")closeMenu();
+    if(event.key==="/"&&!dialog.open&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!event.ctrlKey&&!event.metaKey){event.preventDefault();focusSearch()}
+  });
+  // Only render user-supplied Discord invites on expected Discord domains.
+  try {const url=new URL(raw.discordUrl);if(url.protocol==="https:"&&["discord.gg","discord.com","www.discord.com"].includes(url.hostname)){const a=document.querySelector("#discordLink");a.href=url.href;a.hidden=false}}catch{}
+  document.querySelector("#year").textContent=new Date().getFullYear();
+  document.querySelector(".season strong").textContent=data.season;
+  document.querySelector(".season small").textContent=data.gamemodes.length?"Season rankings":"Preparing for launch";
+  window.addEventListener("hashchange",render);render();
+})();

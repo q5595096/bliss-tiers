@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11121b">
+  <meta name="description" content="Bliss Tiers — an independent competitive Minecraft PvP ranking community.">
+  <title>Bliss Tiers — Competitive PvP Rankings</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="Bliss Tiers home">
+        <span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brandname">BLISS<span>TIERS</span><small>PVP RANKINGS</small></span>
+      </a>
+      <nav class="navigation" aria-label="Main navigation">
+        <div class="sectionlabel">COMPETE</div>
+        <a href="#overview" class="navlink" data-route="overview"><span class="navicon" aria-hidden="true">⌂</span> Overview</a>
+        <a href="#rankings" class="navlink" data-route="rankings"><span class="navicon" aria-hidden="true">▥</span> Leaderboard</a>
+        <a href="#gamemodes" class="navlink" data-route="gamemodes"><span class="navicon" aria-hidden="true">◆</span> Gamemodes</a>
+        <div class="sectionlabel community-label">COMMUNITY</div>
+        <a href="#results" class="navlink" data-route="results"><span class="navicon" aria-hidden="true">◷</span> Test results</a>
+        <a href="#testers" class="navlink" data-route="testers"><span class="navicon" aria-hidden="true">✦</span> Testers</a>
+        <a href="#tiers" class="navlink" data-route="tiers"><span class="navicon" aria-hidden="true">☷</span> Tier guide</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="season"><span class="season-dot"></span><div><strong>Pre-season</strong><small>Preparing for launch</small></div></div>
+        <a href="https://www.minecraft.net/" class="footer-note" target="_blank" rel="noopener noreferrer">Independent Minecraft community.</a>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuToggle" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <div class="breadcrumb"><span>Bliss Tiers</span><span class="crumb-divider">/</span><strong id="crumb">Overview</strong></div>
+        <div class="top-actions">
+          <button class="searchbutton" id="globalSearch"><span aria-hidden="true">⌕</span><span>Find a player</span><kbd>/</kbd></button>
+          <a class="community-link" id="discordLink" target="_blank" rel="noopener noreferrer" hidden>Discord ↗</a>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <div id="view"></div>
+        <footer class="footer"><span>© <span id="year"></span> Bliss Tiers</span><span>Not affiliated with Mojang Studios or Microsoft.</span></footer>
+      </main>
+    </div>
+  </div>
+  <button id="backdrop" class="backdrop" aria-label="Close menu" hidden></button>
+  <dialog id="playerDialog" class="dialog">
+    <div class="dialog-head"><h2 id="playerTitle">Player profile</h2><button class="close" id="closeDialog" aria-label="Close player profile">×</button></div>
+    <div id="playerContent"></div>
+  </dialog>
+  <template id="overviewTemplate">
+    <div class="overview-grid">
+      <section class="hero">
+        <div class="hero-content">
+          <span class="eyebrow"><span class="signal"></span> PRE-SEASON</span>
+          <h1>Find your edge.<br><em>Earn your tier.</em></h1>
+          <p>Competitive Minecraft PvP rankings. New custom gamemodes, fair testing and a ladder built for the best.</p>
+          <div class="hero-actions"><a class="button primary" href="#rankings">Explore rankings <span>↗</span></a><a class="button secondary" href="#gamemodes">Gamemodes <span>→</span></a></div>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div><div class="core"><span></span><span></span><span></span></div><div class="shard s1"></div><div class="shard s2"></div><div class="shard s3"></div><div class="spark sp1"></div><div class="spark sp2"></div><div class="spark sp3"></div></div>
+      </section>
+      <section class="launch-card">
+        <div class="launch-top"><span class="lockmark" aria-hidden="true">◇</span><span class="pill purple">COMING SOON</span></div>
+        <div><h2>The next arena awaits.</h2><p>Our first custom gamemodes are still under wraps.</p></div>
+        <a href="#gamemodes" class="textlink">Check the reveal page <span>→</span></a>
+      </section>
+    </div>
+    <section class="stats" aria-label="Ranking statistics" id="stats"></section>
+    <div class="section-title"><div><h2>Overall leaderboard</h2><p>The highest-ranked competitors across released gamemodes.</p></div><a class="textlink" href="#rankings">View all rankings <span>→</span></a></div>
+    <section class="panel" id="overviewLeaderboard"></section>
+    <div class="lower-grid">
+      <section><div class="section-title"><div><h2>Recent test results</h2><p>Latest verified tier updates.</p></div><a class="textlink" href="#results">View all <span>→</span></a></div><div class="panel" id="overviewResults"></div></section>
+      <section><div class="section-title"><div><h2>Testers</h2><p>Meet the people behind the rankings.</p></div><a class="textlink" href="#testers">View all <span>→</span></a></div><div class="panel" id="overviewTesters"></div></section>
+    </div>
+  </template>
+</body>
+</html>
