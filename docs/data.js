@@ -12,6 +12,9 @@ window.BLISS_DATA = {
     }
   ],
   "testers": [],
+  "profiles": {
+    "7ev5": { "uuid": "93a550c4416f43c0855dfd13d6904830" }
+  },
   "results": [
     {
       "player": "7ev5",

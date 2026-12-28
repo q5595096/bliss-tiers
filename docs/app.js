@@ -61,7 +61,7 @@
     try{known=JSON.parse(localStorage.getItem(cacheKey+key)||"{}")}catch{}
     const pinned=normalizeUUID(raw.profiles?.[key]?.uuid||raw.profiles?.[key]);
     const uuid=pinned||normalizeUUID(known.uuid);
-    if(uuid) profileCache.set(key,{uuid,username:validUsername(known.username)?known.username:name});
+    if(uuid) profileCache.set(key,{uuid,username:normalizeUUID(known.uuid)===uuid&&validUsername(known.username)?known.username:name});
     // A cached stable UUID follows the same Minecraft account even if its name changes.
     if(uuid&&normalizeUUID(known.uuid)===uuid&&validUsername(known.username)&&Date.now()-Number(known.time||0)<15*60*1000)return;
     const id=uuid||name;
@@ -105,7 +105,7 @@
     add(wrap,fallback);
     const identifier=profileId(name);
     if(identifier) {
-      const img=e("img","player-avatar");img.alt="";img.width=64;img.height=64;img.loading="lazy";img.referrerPolicy="no-referrer";
+      const img=e("img","player-avatar");img.alt="";img.width=64;img.height=64;img.loading="eager";img.referrerPolicy="no-referrer";
       img.dataset.profileAvatar=name;img.dataset.identifier=identifier;
       img.addEventListener("load",()=>{img.hidden=false;fallback.hidden=true});
       img.addEventListener("error",()=>{img.hidden=true;fallback.hidden=false});
