@@ -7,7 +7,7 @@
   const username=s=>typeof s==="string"&&/^[a-zA-Z0-9_]{3,16}$/.test(s);
   function clean(raw) {
     if(!raw||typeof raw!=="object"||!Array.isArray(raw.gamemodes)||!Array.isArray(raw.testers)||!Array.isArray(raw.results))throw Error("Invalid Bliss Tiers data format.");
-    const modes=raw.gamemodes.filter(m=>m&&m.published===true&&typeof m.id==="string"&&typeof m.name==="string"&&m.name.trim()).map(m=>({id:m.id,name:m.name,description:String(m.description||""),published:true}));
+    const modes=raw.gamemodes.filter(m=>m&&m.published===true&&typeof m.id==="string"&&typeof m.name==="string"&&m.name.trim()).map(m=>({id:m.id,name:m.name,description:String(m.description||""),...(typeof m.image==="string"&&/^assets\/[a-zA-Z0-9_-]+\.(png|webp|jpg|jpeg|gif)$/i.test(m.image)?{image:m.image}:{}),...(typeof m.icon==="string"?{icon:m.icon}:{}),published:true}));
     const ids=new Set(modes.map(m=>m.id));if(ids.size!==modes.length)throw Error("Gamemode IDs must be unique.");
     const testers=raw.testers.filter(t=>t&&username(t.name)&&regions.includes(t.region)).map(t=>({name:t.name,region:t.region,role:String(t.role||"Tester")}));
     const results=raw.results.filter(r=>r&&username(r.player)&&ids.has(r.mode)&&tiers.includes(r.tier)&&regions.includes(r.region)&&typeof r.date==="string"&&!Number.isNaN(Date.parse(r.date))).map(r=>({player:r.player,mode:r.mode,tier:r.tier,region:r.region,date:r.date,tester:username(r.tester)?r.tester:""}));

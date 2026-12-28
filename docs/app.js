@@ -33,6 +33,15 @@
   const dateLabel = value => new Intl.DateTimeFormat("en",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(value));
   const playerKey = name => String(name).trim().toLowerCase();
   const badge = tier => e("span","tier "+tier.toLowerCase(),tier);
+  function modeVisual(mode, cls="mode-icon") {
+    const wrap=e("span",cls);
+    if(typeof mode.image==="string" && /^assets\/[a-zA-Z0-9_-]+\.(png|webp|jpg|jpeg|gif)$/i.test(mode.image)) {
+      const img=e("img","mode-image");img.src=mode.image;img.alt="";img.width=64;img.height=64;
+      img.addEventListener("error",()=>{wrap.replaceChildren(document.createTextNode(mode.icon||"◆"))},{once:true});
+      add(wrap,img);
+    } else wrap.textContent=mode.icon||"◆";
+    return wrap;
+  }
   const avatar = name => e("span","avatar",String(name).trim().slice(0,2).toUpperCase());
   const empty = (icon,title,description,action) => {
     const node = add(e("div","empty"), e("div","empty-icon",icon), e("h3","",title), e("p","",description));
@@ -127,7 +136,8 @@
     add(view.querySelector("#overviewTesters"),testerList(data.testers.slice(0,4),true));
     if(data.gamemodes.length) {
       const launch=view.querySelector(".launch-card");launch.replaceChildren();
-      add(launch,add(e("div","launch-top"),e("span","lockmark","◆"),e("span","pill green","RELEASED")),add(e("div"),e("h2","",data.gamemodes.length+" gamemode"+(data.gamemodes.length!==1?"s":"")+" available"),e("p","Explore the current ladder and find your next challenge.")),link("Browse gamemodes →","#gamemodes"));
+      const featured=data.gamemodes[0], only=data.gamemodes.length===1;
+      add(launch,add(e("div","launch-top"),modeVisual(featured,"lockmark"),e("span","pill green","RELEASED")),add(e("div"),e("h2","",only?featured.name:data.gamemodes.length+" gamemodes available"),e("p","",only?(featured.description||"Explore the current ladder."):"Explore the current ladder and find your next challenge.")),link("Browse gamemodes →","#gamemodes"));
     }
   }
   function selectField(label,values,current,listener) {
@@ -167,7 +177,7 @@
     } else {
       const grid=e("div","mode-grid");
       for(const m of data.gamemodes) {
-        const c=add(e("article","mode-card"),e("span","mode-icon",m.icon||"◆"),e("h2","",m.name),e("p","",m.description||"Competitive PvP gamemode."));
+        const c=add(e("article","mode-card"),modeVisual(m),e("h2","",m.name),e("p","",m.description||"Competitive PvP gamemode."));
         const a=link("View rankings →","#rankings");a.addEventListener("click",()=>{rankingMode=m.id;rankingQuery="";rankingTier="all";rankingRegion="all"});
         add(c,e("span","pill green","RELEASED"),a);add(grid,c);
       }add(view,grid);

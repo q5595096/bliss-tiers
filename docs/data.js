@@ -2,7 +2,15 @@
 window.BLISS_DATA = {
   "season": "Pre-season",
   "discordUrl": "",
-  "gamemodes": [],
+  "gamemodes": [
+    {
+      "id": "auratus",
+      "name": "Auratus",
+      "description": "Rules and testing details coming soon.",
+      "image": "assets/auratus.png",
+      "published": true
+    }
+  ],
   "testers": [],
   "results": []
 };
