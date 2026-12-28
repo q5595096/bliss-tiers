@@ -12,7 +12,7 @@
     const testers=raw.testers.filter(t=>t&&username(t.name)&&regions.includes(t.region)).map(t=>({name:t.name,region:t.region,role:String(t.role||"Tester")}));
     const results=raw.results.filter(r=>r&&username(r.player)&&ids.has(r.mode)&&tiers.includes(r.tier)&&regions.includes(r.region)&&typeof r.date==="string"&&!Number.isNaN(Date.parse(r.date))).map(r=>({player:r.player,mode:r.mode,tier:r.tier,region:r.region,date:r.date,tester:username(r.tester)?r.tester:""}));
     if(modes.length!==raw.gamemodes.length||testers.length!==raw.testers.length||results.length!==raw.results.length)throw Error("The file contains invalid or unreleased entries. Correct them before importing.");
-    return {season:String(raw.season||"Pre-season"),discordUrl:String(raw.discordUrl||""),gamemodes:modes,testers,results};
+    return {season:String(raw.season||"Pre-season"),discordUrl:String(raw.discordUrl||""),gamemodes:modes,testers,results,...(raw.profiles&&typeof raw.profiles==="object"&&!Array.isArray(raw.profiles)?{profiles:raw.profiles}:{})};
   }
   let data=clean(window.BLISS_DATA||{season:"Pre-season",discordUrl:"",gamemodes:[],testers:[],results:[]});
   function list(target,items,describe,remove){

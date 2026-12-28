@@ -9,3 +9,89 @@
 .mode-card .mode-icon{width:76px;height:76px;background:linear-gradient(145deg,#2c2940,#242335)}
 .mode-image{display:block;width:100%;height:100%;max-width:70px;max-height:70px;object-fit:contain;image-rendering:pixelated}
 .lockmark .mode-image{max-width:44px;max-height:44px}
+
+/* Bliss Tiers ranking-first layout: original violet / amber identity. */
+:root{--bg:#0e1018;--sidebar:#171925;--panel:#171a26;--panel-pop:#222634;--line:#2b3042;--accent:#bbadff;--muted:#a9adbf;--radius:15px}
+body{background:radial-gradient(ellipse at 50% -150px,#29253f 0,transparent 58%),var(--bg)}
+main{max-width:1220px;padding-top:34px}
+.topbar{background:#12141e}
+.ranking-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:21px}
+.ranking-heading .page-heading{margin:0}
+.ranking-heading h1{font-size:clamp(29px,4vw,39px);letter-spacing:-1.6px}
+.ranking-summary{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px;padding:8px 11px;background:#1a1d2b;border:1px solid #34354c;border-radius:10px;white-space:nowrap}
+.ranking-summary strong{color:#d5c9ff;padding-left:9px;border-left:1px solid #48455e}
+.mode-tabs{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;padding:6px 0 15px}
+.mode-tab{display:flex;align-items:center;gap:10px;min-height:57px;min-width:132px;padding:8px 17px;border-radius:11px;background:#181b28;border:1px solid #303547;color:#b9bdd1;font-weight:730;font-size:13px;transition:background .15s,border-color .15s}
+.mode-tab:hover{background:#242639;border-color:#554969;color:#f5f0ff}
+.mode-tab.selected{background:#302745;border-color:#7c66bc;color:#e5dcff;box-shadow:inset 0 -2px #ad94ff}
+.tab-overall,.tab-mode-icon{flex:none;display:grid;place-items:center;width:34px;height:34px;color:#c5afff;font-size:22px;border-radius:8px;background:#28233b}
+.tab-mode-icon .mode-image{max-width:34px;max-height:34px}
+.ranking-panel{border-color:#33374b;background:#141721}
+.ranking-panel .filters{background:#1b1e2b;padding:15px 19px;border-bottom-color:#333749;gap:14px}
+.ranking-table{border-collapse:separate;border-spacing:0}
+.ranking-table th{background:#1b1f2c;color:#a6aabf;font-size:10px;letter-spacing:1.6px;padding:15px 19px}
+.ranking-table td{padding:18px 19px;height:79px;border-bottom:1px solid #303344;background:#171a25}
+.ranking-table tr:nth-child(even) td{background:#1b1d29}
+.ranking-table tbody tr:hover td{background:#242639}
+.ranking-table .player-cell{min-width:190px}
+.ranking-table .player-button{font-size:15px;gap:11px}
+.ranking-table .avatar{width:43px;height:43px;border-radius:9px;background:#34304a;overflow:hidden}
+.avatar{position:relative;overflow:hidden}
+.avatar-fallback{display:grid;place-items:center;height:100%;width:100%;font-size:13px}
+.player-avatar{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block}
+.namemc-link{display:block;color:#a39abf;font-size:10px;font-weight:600;margin:2px 0 0 54px;text-decoration:none}
+.namemc-link:hover{color:#d6c6ff;text-decoration:underline}
+.profile-summary .namemc-link{margin:6px 0}
+.rank-number{display:inline-grid;place-items:center;min-width:43px;padding:8px 7px;border-radius:9px;border:1px solid #373b4d;color:#c1c5d7;background:#232636;font-size:15px;font-weight:850;font-variant-numeric:tabular-nums}
+.rank-number.rank-1{color:#ffe0a2;background:#3e3426;border-color:#8d6a37}
+.rank-number.rank-2{color:#d6dcf6;background:#30374a;border-color:#5f6b88}
+.rank-number.rank-3{color:#f0bb9d;background:#3b2b29;border-color:#725149}
+.region-pill{display:inline-flex;align-items:center;justify-content:center;min-width:38px;border-radius:7px;padding:5px 9px;border:1px solid #3c465c;background:#242d41;color:#c4d2ec;font-size:12px;font-weight:750}
+.rank-tier-list{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:105px;max-width:330px}
+.rank-tier-item{display:flex;align-items:center;gap:5px;border:1px solid #394055;background:#212534;border-radius:8px;padding:4px 5px}
+.rank-mode-icon{display:grid;place-items:center;width:24px;height:24px;flex:none;color:#b7a3ff;font-size:19px}
+.rank-mode-icon .mode-image{max-width:24px;max-height:24px}
+.rank-tier-item .tier{padding:4px 7px;min-width:39px}
+.score-cell{text-align:right;white-space:nowrap}
+.ranking-table th:last-child{text-align:right}
+.score-cell .number{font-size:20px;letter-spacing:-.7px;color:#efe9ff}
+.score-unit{font-size:10px;color:var(--muted)}
+.ranking-bottom-note{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:12px;padding:11px 3px}
+.footer a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+@media(min-width:1001px){
+ .shell{display:block}
+ .sidebar{height:74px;padding:0 28px;display:flex;flex-direction:row;align-items:center;gap:22px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:0;background:#171925ee;backdrop-filter:blur(14px)}
+ .brand{margin:0;gap:9px;min-width:174px}.brandname{font-size:18px}
+ .navigation{display:flex;gap:3px;align-items:center;flex:1;justify-content:center}
+ .sectionlabel,.navlink .navicon{display:none}
+ .navlink{white-space:nowrap;padding:10px 12px;font-size:13px;min-height:42px}
+ .navlink.active{box-shadow:inset 0 -2px #b29cf8}
+ .sidebar-bottom{margin:0;min-width:124px}
+ .sidebar-bottom .footer-note{display:none}
+ .season{padding:8px 11px;gap:9px}
+ .season small{display:none}
+ .topbar{position:relative;height:59px;padding:0 max(30px,calc((100vw - 1170px)/2));background:#11131d}
+}
+@media(max-width:700px){
+ .ranking-heading{align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:13px}
+ .ranking-summary{padding:6px 9px;gap:7px}
+ .mode-tabs{gap:7px;padding-bottom:12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+ .mode-tab{padding:8px 12px;min-width:116px;min-height:50px}
+ .tab-overall,.tab-mode-icon{width:30px;height:30px}
+ .ranking-panel .filters{padding:12px;gap:10px}
+ .ranking-table th{padding:11px 10px;font-size:9px;letter-spacing:.7px}
+ .ranking-table td{padding:12px 9px;height:70px}
+ .ranking-table .player-cell{min-width:135px}
+ .ranking-table .player-button{font-size:13px;gap:7px}
+ .ranking-table .avatar{width:34px;height:34px}
+ .namemc-link{margin-left:41px;font-size:9px}
+ .rank-number{min-width:34px;font-size:12px;padding:6px 4px}
+ .region-pill{min-width:31px;padding:4px 6px;font-size:11px}
+ .rank-tier-list{min-width:67px;max-width:180px}
+ .rank-tier-item{padding:3px;gap:3px}
+ .rank-mode-icon{width:20px;height:20px}
+ .rank-tier-item .tier{padding:3px 4px;min-width:31px}
+ .score-cell .number{font-size:16px}
+ .score-unit{display:none}
+ .ranking-bottom-note{align-items:flex-start;font-size:11px}
+}

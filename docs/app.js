@@ -32,6 +32,63 @@
   const link = (text, href, cls="textlink") => { const a = e("a",cls,text); a.href = href; return a; };
   const dateLabel = value => new Intl.DateTimeFormat("en",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(value));
   const playerKey = name => String(name).trim().toLowerCase();
+  // Public profile lookups never alter recorded tier, points, or region.
+  const profileCache = new Map();
+  const validUsername = name => /^[a-zA-Z0-9_]{3,16}$/.test(String(name));
+  const normalizeUUID = id => /^[0-9a-f]{32}$/i.test(String(id||"").replace(/-/g,""))?String(id).replace(/-/g,"").toLowerCase():"";
+  const cacheKey = "bliss-profile-v1:";
+  const displayName = name => profileCache.get(playerKey(name))?.username || name;
+  const profileId = name => profileCache.get(playerKey(name))?.uuid || (validUsername(name)?name:"");
+  const nameMCUrl = name => "https://namemc.com/profile/"+encodeURIComponent(profileId(name)||name);
+  let profileFilterRefresh = null;
+  function refreshProfileElements() {
+    for(const node of document.querySelectorAll("[data-profile-name]")) node.textContent=displayName(node.dataset.profileName);
+    for(const node of document.querySelectorAll("[data-profile-avatar]")) {
+      const identifier=profileId(node.dataset.profileAvatar);
+      if(identifier && node.dataset.identifier!==identifier) {node.dataset.identifier=identifier;node.src="https://mc-heads.net/avatar/"+encodeURIComponent(identifier)+"/64";}
+    }
+    for(const node of document.querySelectorAll("[data-profile-link]")) node.href=nameMCUrl(node.dataset.profileLink);
+    if(profileFilterRefresh) profileFilterRefresh();
+  }
+  async function fetchProfileJSON(url) {
+    const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),5000);
+    try {const response=await fetch(url,{signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer"});if(!response.ok)return null;return await response.json()}catch{return null}finally{clearTimeout(timer)}
+  }
+  async function refreshPublicProfile(name) {
+    if(!validUsername(name))return;
+    const key=playerKey(name);
+    let known={};
+    try{known=JSON.parse(localStorage.getItem(cacheKey+key)||"{}")}catch{}
+    const pinned=normalizeUUID(raw.profiles?.[key]?.uuid||raw.profiles?.[key]);
+    const uuid=pinned||normalizeUUID(known.uuid);
+    if(uuid) profileCache.set(key,{uuid,username:validUsername(known.username)?known.username:name});
+    // A cached stable UUID follows the same Minecraft account even if its name changes.
+    if(uuid&&normalizeUUID(known.uuid)===uuid&&validUsername(known.username)&&Date.now()-Number(known.time||0)<15*60*1000)return;
+    const id=uuid||name;
+    // Look up only already-ranked usernames; never submit search text or personal details.
+    const result=await fetchProfileJSON("https://playerdb.co/api/player/minecraft/"+encodeURIComponent(id));
+    const player=result?.data?.player;
+    const actualUuid=normalizeUUID(player?.id||player?.raw_id);
+    const username=String(player?.username||"");
+    if(!actualUuid||!validUsername(username)||(uuid&&actualUuid!==uuid))return;
+    if(!uuid&&playerKey(username)!==key)return;
+    profileCache.set(key,{uuid:actualUuid,username});
+    try{localStorage.setItem(cacheKey+key,JSON.stringify({uuid:actualUuid,username,time:Date.now()}))}catch{}
+  }
+  async function syncPublicProfiles() {
+    const names=[...new Set(latestResults.map(r=>r.player))];
+    for(const name of names) {
+      const pinned=normalizeUUID(raw.profiles?.[playerKey(name)]?.uuid||raw.profiles?.[playerKey(name)]);
+      if(pinned)profileCache.set(playerKey(name),{uuid:pinned,username:name});
+    }
+    refreshProfileElements();
+    for(let i=0;i<names.length;i+=4) {await Promise.all(names.slice(i,i+4).map(refreshPublicProfile));refreshProfileElements();}
+  }
+  function publicProfileLink(name) {
+    const a=link("View NameMC profile ↗",nameMCUrl(name),"namemc-link");
+    a.target="_blank";a.rel="noopener noreferrer";a.dataset.profileLink=name;
+    return a;
+  }
   const badge = tier => e("span","tier "+tier.toLowerCase(),tier);
   function modeVisual(mode, cls="mode-icon") {
     const wrap=e("span",cls);
@@ -42,7 +99,20 @@
     } else wrap.textContent=mode.icon||"◆";
     return wrap;
   }
-  const avatar = name => e("span","avatar",String(name).trim().slice(0,2).toUpperCase());
+  function avatar(name) {
+    const wrap=e("span","avatar");
+    const fallback=e("span","avatar-fallback",String(name).trim().slice(0,2).toUpperCase());
+    add(wrap,fallback);
+    const identifier=profileId(name);
+    if(identifier) {
+      const img=e("img","player-avatar");img.alt="";img.width=64;img.height=64;img.loading="lazy";img.referrerPolicy="no-referrer";
+      img.dataset.profileAvatar=name;img.dataset.identifier=identifier;
+      img.addEventListener("load",()=>{img.hidden=false;fallback.hidden=true});
+      img.addEventListener("error",()=>{img.hidden=true;fallback.hidden=false});
+      img.src="https://mc-heads.net/avatar/"+encodeURIComponent(identifier)+"/64";img.hidden=true;add(wrap,img);
+    }
+    return wrap;
+  }
   const empty = (icon,title,description,action) => {
     const node = add(e("div","empty"), e("div","empty-icon",icon), e("h3","",title), e("p","",description));
     if(action) add(node,link(action[0],action[1]));
@@ -64,15 +134,16 @@
   }
   const players = buildPlayers();
   function playerButton(name) {
-    const button=add(e("button","player-button"),avatar(name),e("span","",name));
+    const label=e("span","player-name",displayName(name));label.dataset.profileName=name;
+    const button=add(e("button","player-button"),avatar(name),label);
     button.type="button"; button.addEventListener("click",()=>showPlayer(name)); return button;
   }
   function showPlayer(name) {
     const p = players.find(p=>playerKey(p.name)===playerKey(name));
     if(!p) return;
-    document.querySelector("#playerTitle").textContent=p.name;
+    const title=document.querySelector("#playerTitle");title.textContent=displayName(p.name);title.dataset.profileName=p.name;
     const body=document.querySelector("#playerContent");body.replaceChildren();
-    const meta=add(e("div"),e("strong","",p.total+" pts"),e("p","",p.region+" · "+p.tiers.size+" ranked gamemode"+(p.tiers.size!==1?"s":"")));
+    const meta=add(e("div"),e("strong","",p.total+" pts"),e("p","",p.region+" · "+p.tiers.size+" ranked gamemode"+(p.tiers.size!==1?"s":"")),publicProfileLink(p.name));
     add(body,add(e("div","profile-summary"),avatar(p.name),meta));
     const list=e("div","panel");
     for(const r of p.tiers.values()) add(list,add(e("div","result-row"),e("div","result-detail",modeById.get(r.mode).name),badge(r.tier),e("span","result-date",dateLabel(r.date))));
@@ -83,18 +154,27 @@
     const row=e("tr");for(const label of labels){const th=e("th","",label);th.scope="col";add(row,th)}return add(e("thead"),row);
   }
   function leaderboard(list,{mode="all",preview=false,filtered=false}={}) {
-    const table=e("table");
-    add(table,tableHeader(mode==="all"?["Rank","Player","Region","Best tier","Modes","Points"]:["Rank","Player","Region","Tier","Points"]));
+    const table=e("table","ranking-table");
+    add(table,tableHeader(["Rank","Player","Region",mode==="all"?"Gamemode tiers":"Tier","Points"]));
     const body=e("tbody");
     list.forEach((p,index)=>{
-      const row=e("tr");
-      const rank=p.rank || index+1;
-      add(row,e("td","number",String(rank).padStart(2,"0")),add(e("td"),playerButton(p.name)),e("td","",p.region),add(e("td"),badge(p.best.tier)));
-      if(mode==="all") add(row,e("td","",p.tiers.size.toString()));
-      add(row,e("td","number",p.total.toString()));add(body,row);
+      const row=e("tr"),rank=p.rank||index+1;
+      const rankCell=add(e("td","rank-cell"),e("span","rank-number rank-"+Math.min(rank,4),"#"+rank));
+      const playerCell=add(e("td","player-cell"),playerButton(p.name),publicProfileLink(p.name));
+      const regionCell=add(e("td","region-cell"),e("span","region-pill",p.region));
+      const tierCell=e("td","tiers-cell"),tierList=e("div","rank-tier-list");
+      for(const [id,r] of p.tiers) {
+        if(mode!=="all"&&id!==mode)continue;
+        const m=modeById.get(id);
+        const item=add(e("span","rank-tier-item"),modeVisual(m,"rank-mode-icon"),badge(r.tier));
+        item.title=m.name+" · "+r.tier;item.setAttribute("aria-label",m.name+" "+r.tier);add(tierList,item);
+      }
+      add(tierCell,tierList);
+      add(row,rankCell,playerCell,regionCell,tierCell,add(e("td","score-cell"),e("strong","number",String(p.total)),e("span","score-unit"," pts")));
+      add(body,row);
     });
     add(table,body);
-    const wrapper=add(e("div","table-wrap"),table);const fragment=document.createDocumentFragment();add(fragment,wrapper);
+    const wrapper=add(e("div","table-wrap ranking-wrap"),table);const fragment=document.createDocumentFragment();add(fragment,wrapper);
     if(!list.length) add(fragment,filtered?empty("⌕","No matching players","Try another username, region or tier."):empty("▥","The ladder is waiting","No verified players have been ranked yet.",preview?["Explore gamemodes →","#gamemodes"]:undefined));
     return fragment;
   }
@@ -149,23 +229,36 @@
   const modesOptions=()=>[["all","Overall"],...data.gamemodes.map(m=>[m.id,m.name])];
   const regionOptions=[["all","All regions"],...regions.map(region=>[region,region])];
   function renderRankings() {
-    add(view,pageHeader("Leaderboard","Explore the latest player rankings. Filter by gamemode, region or tier."));
-    const panel=e("section","panel");const filters=e("div","filters");
-    const search=e("input");search.type="search";search.id="playerSearch";search.placeholder="Search username…";search.value=rankingQuery;
-    const searchLabel=add(e("label","field search"),e("span","","Player"),search);
+    const head=add(e("div","ranking-heading"),pageHeader("Rankings","The competitive Bliss Tiers ladder."),add(e("div","ranking-summary"),e("span","season-dot"),e("span","",data.season),e("strong","",players.length+" ranked")));
+    add(view,head);
+    const modes=e("div","mode-tabs");modes.setAttribute("aria-label","Gamemode filter");
+    const panel=e("section","panel ranking-panel"), filters=e("div","filters");
+    const search=e("input");search.type="search";search.id="playerSearch";search.placeholder="Search player…";search.value=rankingQuery;
+    const searchLabel=add(e("label","field search"),e("span","","Player search"),search);
     const content=e("div");const count=e("span","count");
+    const choices=[{id:"all",name:"Overall"},...data.gamemodes];
+    function refreshSelected() {
+      for(const b of modes.querySelectorAll("button")) {const active=b.dataset.mode===rankingMode;b.classList.toggle("selected",active);b.setAttribute("aria-pressed",String(active));}
+    }
     const update=()=>{
       let list=rankingMode==="all"?players:buildPlayers(latestResults.filter(r=>r.mode===rankingMode));
       list=list.map((p,i)=>({...p,rank:i+1}));
-      list=list.filter(p=>(rankingRegion==="all"||p.region===rankingRegion)&&(rankingTier==="all"||p.best.tier===rankingTier)&&playerKey(p.name).includes(playerKey(rankingQuery)));
+      list=list.filter(p=>(rankingRegion==="all"||p.region===rankingRegion)&&(rankingTier==="all"||p.best.tier===rankingTier)&&(playerKey(displayName(p.name)).includes(playerKey(rankingQuery))||playerKey(p.name).includes(playerKey(rankingQuery))));
       count.textContent=list.length+" player"+(list.length!==1?"s":"");
+      refreshSelected();
       content.replaceChildren(leaderboard(list,{mode:rankingMode,filtered:rankingRegion!=="all"||rankingTier!=="all"||rankingQuery.trim()!==""}));
     };
+    for(const m of choices) {
+      const b=e("button","mode-tab");b.type="button";b.dataset.mode=m.id;
+      add(b,m.id==="all"?e("span","tab-overall","▥"):modeVisual(m,"tab-mode-icon"),e("span","",m.name));
+      b.addEventListener("click",()=>{rankingMode=m.id;update()});
+      add(modes,b);
+    }
     search.addEventListener("input",()=>{rankingQuery=search.value;update()});
-    add(filters,searchLabel,selectField("Gamemode",modesOptions(),rankingMode,v=>{rankingMode=v;update()}),selectField("Region",regionOptions,rankingRegion,v=>{rankingRegion=v;update()}),selectField("Tier",[["all","All tiers"],...tierNames.map(t=>[t,t])],rankingTier,v=>{rankingTier=v;update()}),count);
-    add(panel,filters,content);add(view,panel);
-    add(view,add(e("div","info-box"),e("strong","","How points work"),e("p","","Overall rankings add the points from each player's latest verified result per released gamemode. View the tier guide for the current point values."),link("View tier guide →","#tiers")));
-    update();
+    add(filters,searchLabel,selectField("Region",regionOptions,rankingRegion,v=>{rankingRegion=v;update()}),selectField("Tier",[["all","All tiers"],...tierNames.map(t=>[t,t])],rankingTier,v=>{rankingTier=v;update()}),count);
+    add(panel,filters,content);add(view,modes,panel);
+    add(view,add(e("div","ranking-bottom-note"),e("p","","Points use the latest verified tier in each gamemode."),link("View tier guide →","#tiers")));
+    profileFilterRefresh=update;update();
     if(searchFocus){searchFocus=false;requestAnimationFrame(()=>search.focus())}
   }
   function renderGamemodes() {
@@ -211,7 +304,7 @@
   }
   const renderers={overview:renderOverview,rankings:renderRankings,gamemodes:renderGamemodes,results:renderResults,testers:renderTesters,tiers:renderTiers};
   function render() {
-    const hash=location.hash.slice(1).toLowerCase();const route=Object.hasOwn(routes,hash)?hash:"overview";
+    const hash=location.hash.slice(1).toLowerCase();const route=Object.hasOwn(routes,hash)?hash:"rankings";profileFilterRefresh=null;
     crumb.textContent=routes[route];
     document.title=routes[route]+" · Bliss Tiers";
     for(const nav of document.querySelectorAll(".navlink")) { const active=nav.dataset.route===route;nav.classList.toggle("active",active);if(active)nav.setAttribute("aria-current","page");else nav.removeAttribute("aria-current");}
@@ -241,5 +334,6 @@
   document.querySelector("#year").textContent=new Date().getFullYear();
   document.querySelector(".season strong").textContent=data.season;
   document.querySelector(".season small").textContent=data.gamemodes.length?"Season rankings":"Preparing for launch";
-  window.addEventListener("hashchange",render);render();
+  window.addEventListener("hashchange",render);render();syncPublicProfiles();
+  setInterval(()=>{if(!document.hidden)syncPublicProfiles()},15*60*1000);
 })();

@@ -80,3 +80,7 @@ If a test must be corrected, remove the old result and add the corrected one. Di
 Secure staff login, live dashboards, player/tester authentication, online result submissions, automatic Discord sync and a shared database need a backend. The local editor is not a secure online admin panel. No passwords, API keys, personal data or unrevealed modes belong in the repository.
 
 Bliss Tiers is independent and unaffiliated with Mojang Studios or Microsoft.
+
+## Player profiles
+
+The rankings page is the default landing page. It loads current public Minecraft avatars from MCHeads and looks up registered players using PlayerDB's documented API. Profiles link to NameMC without scraping it. Browser-cache entries retain a known UUID for subsequent name changes, and optional `profiles` mappings in `data.js` pin verified UUIDs globally. This synchronization only affects the displayed username and avatar; test results, regions and tier points remain reviewable records. Initial username / UUID lookups can fail if a username has already changed before verification. When a lookup fails, the recorded name and an initials fallback are preserved. Third-party caches can delay skin refreshes.
