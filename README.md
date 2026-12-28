@@ -70,7 +70,7 @@ If a test must be corrected, remove the old result and add the corrected one. Di
 ## Included features
 - Responsive dashboard with pre-season launch state.
 - Leaderboard with search, gamemode, region and tier filters.
-- Player profile dialog and tier breakdown.
+- Responsive player ranking cards (default on mobile), a table/cards switch, and expanded player profiles with skin render, overall position, region and gamemode tile breakdown.
 - Custom-mode reveal page populated only with published modes.
 - Test feed and tester roster.
 - Tier guide and optional Discord invite.

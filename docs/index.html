@@ -50,8 +50,8 @@
     </div>
   </div>
   <button id="backdrop" class="backdrop" aria-label="Close menu" hidden></button>
-  <dialog id="playerDialog" class="dialog">
-    <div class="dialog-head"><h2 id="playerTitle">Player profile</h2><button class="close" id="closeDialog" aria-label="Close player profile">×</button></div>
+  <dialog id="playerDialog" class="dialog player-dialog" aria-labelledby="playerTitle">
+    <button class="close profile-close" id="closeDialog" aria-label="Close player profile" autofocus>×</button>
     <div id="playerContent"></div>
   </dialog>
   <template id="overviewTemplate">

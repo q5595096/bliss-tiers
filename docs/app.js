@@ -25,6 +25,9 @@
   let rankingRegion = "all";
   let rankingQuery = "";
   let rankingTier = "all";
+  let rankingLayout = "auto";
+  const cardBreakpoint=window.matchMedia("(max-width: 760px)");
+  const useCards=()=>rankingLayout==="cards"||(rankingLayout==="auto"&&cardBreakpoint.matches);
   let resultRegion = "all";
   let resultMode = "all";
   const e = (tag, cls, txt) => { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; };
@@ -41,11 +44,12 @@
   const profileId = name => profileCache.get(playerKey(name))?.uuid || (validUsername(name)?name:"");
   const nameMCUrl = name => "https://namemc.com/profile/"+encodeURIComponent(profileId(name)||name);
   let profileFilterRefresh = null;
+  const portraitUrl=(kind,id)=>"https://mc-heads.net/"+(kind==="body"?"body":"avatar")+"/"+encodeURIComponent(id)+(kind==="body"?"":"/64");
   function refreshProfileElements() {
     for(const node of document.querySelectorAll("[data-profile-name]")) node.textContent=displayName(node.dataset.profileName);
     for(const node of document.querySelectorAll("[data-profile-avatar]")) {
       const identifier=profileId(node.dataset.profileAvatar);
-      if(identifier && node.dataset.identifier!==identifier) {node.dataset.identifier=identifier;node.src="https://mc-heads.net/avatar/"+encodeURIComponent(identifier)+"/64";}
+      if(identifier && node.dataset.identifier!==identifier) {node.dataset.identifier=identifier;node.src=portraitUrl(node.dataset.portraitKind||"avatar",identifier);}
     }
     for(const node of document.querySelectorAll("[data-profile-link]")) node.href=nameMCUrl(node.dataset.profileLink);
     if(profileFilterRefresh) profileFilterRefresh();
@@ -113,6 +117,57 @@
     }
     return wrap;
   }
+  function skinPortrait(name) {
+    const wrap=e("span","skin-portrait");
+    const fallback=e("span","skin-fallback",displayName(name).slice(0,2).toUpperCase());
+    add(wrap,fallback);
+    const identifier=profileId(name);
+    if(identifier) {
+      const img=e("img","skin-render");img.alt="";img.loading="eager";img.decoding="async";img.referrerPolicy="no-referrer";
+      img.dataset.profileAvatar=name;img.dataset.identifier=identifier;img.dataset.portraitKind="body";
+      img.hidden=true;
+      img.addEventListener("load",()=>{img.hidden=false;fallback.hidden=true});
+      img.addEventListener("error",()=>{
+        if(img.dataset.portraitKind==="body"){img.dataset.portraitKind="avatar";img.classList.add("skin-head-only");img.src=portraitUrl("avatar",img.dataset.identifier);}
+        else {img.hidden=true;fallback.hidden=false;}
+      });
+      img.src=portraitUrl("body",identifier);add(wrap,img);
+    }
+    return wrap;
+  }
+  const regionLabels={EU:"Europe",NA:"North America",SA:"South America",AS:"Asia",ME:"Middle East",AU:"Oceania",AF:"Africa"};
+  function regionBadge(region){const node=e("span","region-pill region-"+String(region).toLowerCase(),region);node.title=regionLabels[region]||region;return node;}
+  function tierTiles(p,mode="all",detailed=false) {
+    const grid=e("div","tier-tiles");
+    const modes=mode==="all"?data.gamemodes:data.gamemodes.filter(m=>m.id===mode);
+    for(const m of modes){
+      const r=p.tiers.get(m.id),item=e("div","tier-tile"+(r?"":" unranked"));
+      const visual=modeVisual(m,"tile-visual");
+      const rank=r?badge(r.tier):e("span","tier no-tier","—");
+      item.title=m.name+" · "+(r?r.tier:"Unranked");item.setAttribute("aria-label",item.title);
+      add(item,visual,rank,e("span","tile-name",m.name));
+      if(detailed&&r)add(item,e("span","tile-date",dateLabel(r.date)));
+      add(grid,item);
+    }
+    return grid;
+  }
+  function rankingCards(list,{mode="all",filtered=false,preview=false}={}) {
+    const frag=document.createDocumentFragment(),cards=e("div","ranking-cards");
+    for(const [index,p] of list.entries()){
+      const rank=p.rank||index+1,card=e("article","ranking-card podium-"+Math.min(rank,4));
+      const summary=e("button","card-summary");summary.type="button";summary.addEventListener("click",()=>showPlayer(p.name));
+      const stage=add(e("span","card-stage"),skinPortrait(p.name),e("span","card-rank","#"+rank));
+      const name=e("span","card-name",displayName(p.name));name.dataset.profileName=p.name;
+      const score=add(e("span","card-score"),e("strong","",String(p.total)),e("span",""," points"));
+      const info=add(e("span","card-info"),add(e("span","card-name-row"),name,e("span","card-arrow","›")),add(e("span","card-meta"),regionBadge(p.region),score));
+      add(summary,stage,info);
+      add(card,summary,add(e("div","card-tier-section"),e("span","card-tier-label",mode==="all"?"Gamemode tiers":"Tier"),tierTiles(p,mode)));
+      add(cards,card);
+    }
+    if(list.length)add(frag,cards);
+    else add(frag,filtered?empty("⌕","No matching players","Try another username, region or tier."):empty("▥","The ladder is waiting","No verified players have been ranked yet.",preview?["Explore gamemodes →","#gamemodes"]:undefined));
+    return frag;
+  }
   const empty = (icon,title,description,action) => {
     const node = add(e("div","empty"), e("div","empty-icon",icon), e("h3","",title), e("p","",description));
     if(action) add(node,link(action[0],action[1]));
@@ -141,13 +196,16 @@
   function showPlayer(name) {
     const p = players.find(p=>playerKey(p.name)===playerKey(name));
     if(!p) return;
-    const title=document.querySelector("#playerTitle");title.textContent=displayName(p.name);title.dataset.profileName=p.name;
-    const body=document.querySelector("#playerContent");body.replaceChildren();
-    const meta=add(e("div"),e("strong","",p.total+" pts"),e("p","",p.region+" · "+p.tiers.size+" ranked gamemode"+(p.tiers.size!==1?"s":"")),publicProfileLink(p.name));
-    add(body,add(e("div","profile-summary"),avatar(p.name),meta));
-    const list=e("div","panel");
-    for(const r of p.tiers.values()) add(list,add(e("div","result-row"),e("div","result-detail",modeById.get(r.mode).name),badge(r.tier),e("span","result-date",dateLabel(r.date))));
-    add(body,list);
+    const rank=players.indexOf(p)+1,body=document.querySelector("#playerContent");body.replaceChildren();
+    const title=e("h2","profile-name",displayName(p.name));title.id="playerTitle";title.dataset.profileName=p.name;
+    const best=add(e("div","profile-best"),modeVisual(modeById.get(p.best.mode),"profile-best-icon"),badge(p.best.tier),e("span","",modeById.get(p.best.mode).name));
+    const namedRegion=add(e("div","profile-region"),regionBadge(p.region),e("span","",regionLabels[p.region]||p.region));
+    const profileLink=publicProfileLink(p.name);profileLink.textContent="NameMC ↗";profileLink.classList.add("profile-external");
+    const details=add(e("div","profile-details"),title,namedRegion,best,profileLink);
+    add(body,add(e("div","profile-hero podium-"+Math.min(rank,4)),add(e("div","profile-stage"),skinPortrait(p.name)),details));
+    const overall=add(e("div","profile-position podium-"+Math.min(rank,4)),e("span","position-rank","#"+rank),add(e("span","position-info"),e("strong","","Overall"),e("small","","All gamemodes")),add(e("span","position-points"),e("strong","",String(p.total)),e("small","","points")));
+    add(body,add(e("section","profile-section"),e("h3","","Position"),overall));
+    add(body,add(e("section","profile-section"),e("h3","","Gamemode tiers"),tierTiles(p,"all",true)));
     if(!dialog.open) dialog.showModal();
   }
   function tableHeader(labels) {
@@ -211,7 +269,7 @@
     for(const [icon,value,label] of [["♙",players.length,"Ranked players"],["◆",data.gamemodes.length,"Released modes"],["◷",validResults.length,"Test results"],["✦",data.testers.length,"Testers"]]){
       add(stats,add(e("article","stat"),e("div","stat-icon",icon),add(e("div"),e("div","stat-value",String(value)),e("div","stat-label",label))));
     }
-    add(view.querySelector("#overviewLeaderboard"),leaderboard(players.slice(0,5),{preview:true}));
+    add(view.querySelector("#overviewLeaderboard"),useCards()?rankingCards(players.slice(0,5),{preview:true}):leaderboard(players.slice(0,5),{preview:true}));
     add(view.querySelector("#overviewResults"),resultList(latestResults,4));
     add(view.querySelector("#overviewTesters"),testerList(data.testers.slice(0,4),true));
     if(data.gamemodes.length) {
@@ -236,6 +294,7 @@
     const search=e("input");search.type="search";search.id="playerSearch";search.placeholder="Search player…";search.value=rankingQuery;
     const searchLabel=add(e("label","field search"),e("span","","Player search"),search);
     const content=e("div");const count=e("span","count");
+    const layoutChoices=e("div","ranking-view-switch");layoutChoices.setAttribute("aria-label","Ranking layout");
     const choices=[{id:"all",name:"Overall"},...data.gamemodes];
     function refreshSelected() {
       for(const b of modes.querySelectorAll("button")) {const active=b.dataset.mode===rankingMode;b.classList.toggle("selected",active);b.setAttribute("aria-pressed",String(active));}
@@ -246,7 +305,9 @@
       list=list.filter(p=>(rankingRegion==="all"||p.region===rankingRegion)&&(rankingTier==="all"||p.best.tier===rankingTier)&&(playerKey(displayName(p.name)).includes(playerKey(rankingQuery))||playerKey(p.name).includes(playerKey(rankingQuery))));
       count.textContent=list.length+" player"+(list.length!==1?"s":"");
       refreshSelected();
-      content.replaceChildren(leaderboard(list,{mode:rankingMode,filtered:rankingRegion!=="all"||rankingTier!=="all"||rankingQuery.trim()!==""}));
+      const opts={mode:rankingMode,filtered:rankingRegion!=="all"||rankingTier!=="all"||rankingQuery.trim()!==""};
+      content.replaceChildren(useCards()?rankingCards(list,opts):leaderboard(list,opts));
+      for(const b of layoutChoices.querySelectorAll("button")){const selected=(b.dataset.layout==="cards")===useCards();b.setAttribute("aria-pressed",String(selected));b.classList.toggle("selected",selected);}
     };
     for(const m of choices) {
       const b=e("button","mode-tab");b.type="button";b.dataset.mode=m.id;
@@ -254,8 +315,11 @@
       b.addEventListener("click",()=>{rankingMode=m.id;update()});
       add(modes,b);
     }
+    for(const [id,label] of [["cards","Cards"],["table","Table"]]){
+      const b=e("button","view-choice",label);b.type="button";b.dataset.layout=id;b.addEventListener("click",()=>{rankingLayout=id;update()});add(layoutChoices,b);
+    }
     search.addEventListener("input",()=>{rankingQuery=search.value;update()});
-    add(filters,searchLabel,selectField("Region",regionOptions,rankingRegion,v=>{rankingRegion=v;update()}),selectField("Tier",[["all","All tiers"],...tierNames.map(t=>[t,t])],rankingTier,v=>{rankingTier=v;update()}),count);
+    add(filters,searchLabel,selectField("Region",regionOptions,rankingRegion,v=>{rankingRegion=v;update()}),selectField("Tier",[["all","All tiers"],...tierNames.map(t=>[t,t])],rankingTier,v=>{rankingTier=v;update()}),count,layoutChoices);
     add(panel,filters,content);add(view,modes,panel);
     add(view,add(e("div","ranking-bottom-note"),e("p","","Points use the latest verified tier in each gamemode."),link("View tier guide →","#tiers")));
     profileFilterRefresh=update;update();
@@ -334,6 +398,6 @@
   document.querySelector("#year").textContent=new Date().getFullYear();
   document.querySelector(".season strong").textContent=data.season;
   document.querySelector(".season small").textContent=data.gamemodes.length?"Season rankings":"Preparing for launch";
-  window.addEventListener("hashchange",render);render();syncPublicProfiles();
+  window.addEventListener("hashchange",render);cardBreakpoint.addEventListener("change",()=>{if(rankingLayout==="auto"){const route=location.hash.slice(1).toLowerCase();if(route==="overview")render();else if(profileFilterRefresh)profileFilterRefresh();}});render();syncPublicProfiles();
   setInterval(()=>{if(!document.hidden)syncPublicProfiles()},15*60*1000);
 })();
