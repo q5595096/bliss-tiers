@@ -9,6 +9,13 @@ window.BLISS_DATA = {
       "description": "Rules and testing details coming soon.",
       "image": "assets/auratus.png",
       "published": true
+    },
+    {
+      "id": "heretic",
+      "name": "Heretic",
+      "description": "Rules and testing details coming soon.",
+      "image": "assets/heretic.png",
+      "published": true
     }
   ],
   "testers": [],
