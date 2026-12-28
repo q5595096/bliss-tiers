@@ -12,5 +12,14 @@ window.BLISS_DATA = {
     }
   ],
   "testers": [],
-  "results": []
+  "results": [
+    {
+      "player": "7ev5",
+      "mode": "auratus",
+      "tier": "LT3",
+      "region": "EU",
+      "date": "2026-12-28",
+      "tester": ""
+    }
+  ]
 };
