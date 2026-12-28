@@ -198,3 +198,11 @@ main{max-width:1220px;padding-top:34px}
  .card-summary{gap:10px}
  .profile-section .tier-tiles{grid-template-columns:repeat(auto-fill,minmax(83px,1fr))}
 }
+
+/* User-supplied animated Overall emblem. */
+.tab-overall .mode-image{max-width:34px;max-height:34px}
+.position-label{display:flex;align-items:center;gap:7px}
+.position-overall-icon{width:26px;height:26px;display:grid;place-items:center;flex:none;color:#f5d894}
+.position-overall-icon .mode-image{max-width:26px;max-height:26px}
+.position-info small{margin-left:33px}
+@media(max-width:700px){.tab-overall .mode-image{max-width:30px;max-height:30px}}

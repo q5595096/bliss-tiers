@@ -117,6 +117,7 @@
     }
     return wrap;
   }
+  const overallIcon = cls => modeVisual({id:"all",name:"Overall",image:"assets/overall.webp",icon:"▥"},cls);
   function skinPortrait(name) {
     const wrap=e("span","skin-portrait");
     const fallback=e("span","skin-fallback",displayName(name).slice(0,2).toUpperCase());
@@ -203,7 +204,7 @@
     const profileLink=publicProfileLink(p.name);profileLink.textContent="NameMC ↗";profileLink.classList.add("profile-external");
     const details=add(e("div","profile-details"),title,namedRegion,best,profileLink);
     add(body,add(e("div","profile-hero podium-"+Math.min(rank,4)),add(e("div","profile-stage"),skinPortrait(p.name)),details));
-    const overall=add(e("div","profile-position podium-"+Math.min(rank,4)),e("span","position-rank","#"+rank),add(e("span","position-info"),e("strong","","Overall"),e("small","","All gamemodes")),add(e("span","position-points"),e("strong","",String(p.total)),e("small","","points")));
+    const overall=add(e("div","profile-position podium-"+Math.min(rank,4)),e("span","position-rank","#"+rank),add(e("span","position-info"),add(e("span","position-label"),overallIcon("position-overall-icon"),e("strong","","Overall")),e("small","","All gamemodes")),add(e("span","position-points"),e("strong","",String(p.total)),e("small","","points")));
     add(body,add(e("section","profile-section"),e("h3","","Position"),overall));
     add(body,add(e("section","profile-section"),e("h3","","Gamemode tiers"),tierTiles(p,"all",true)));
     if(!dialog.open) dialog.showModal();
@@ -311,7 +312,7 @@
     };
     for(const m of choices) {
       const b=e("button","mode-tab");b.type="button";b.dataset.mode=m.id;
-      add(b,m.id==="all"?e("span","tab-overall","▥"):modeVisual(m,"tab-mode-icon"),e("span","",m.name));
+      add(b,m.id==="all"?overallIcon("tab-overall"):modeVisual(m,"tab-mode-icon"),e("span","",m.name));
       b.addEventListener("click",()=>{rankingMode=m.id;update()});
       add(modes,b);
     }
