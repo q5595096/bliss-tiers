@@ -20,7 +20,9 @@ window.BLISS_DATA = {
   ],
   "testers": [],
   "profiles": {
-    "7ev5": { "uuid": "93a550c4416f43c0855dfd13d6904830" }
+    "7ev5": {
+      "uuid": "93a550c4416f43c0855dfd13d6904830"
+    }
   },
   "results": [
     {
@@ -29,6 +31,14 @@ window.BLISS_DATA = {
       "tier": "LT3",
       "region": "EU",
       "date": "2026-12-28",
+      "tester": ""
+    },
+    {
+      "player": "Givvgivv",
+      "mode": "heretic",
+      "tier": "LT3",
+      "region": "NA",
+      "date": "2026-12-29",
       "tester": ""
     }
   ]
