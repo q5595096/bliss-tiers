@@ -25,7 +25,7 @@
   let rankingRegion = "all";
   let rankingQuery = "";
   let rankingTier = "all";
-  let rankingLayout = "auto";
+  let rankingLayout = "cards";
   const cardBreakpoint=window.matchMedia("(max-width: 760px)");
   const useCards=()=>rankingLayout==="cards"||(rankingLayout==="auto"&&cardBreakpoint.matches);
   let resultRegion = "all";

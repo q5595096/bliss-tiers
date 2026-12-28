@@ -219,3 +219,27 @@ main{max-width:1220px;padding-top:34px}
 .profile-stage .skin-portrait{width:92%;height:94%}
 @media(max-width:760px){.card-stage{height:136px}}
 @media(max-width:370px){.card-stage{height:122px;width:95px}.profile-stage{height:148px}}
+
+
+/* Stack the ranking cards at every screen size. Put the tier tiles beside
+   the profile on wide screens, keeping each player on their own row. */
+.ranking-cards{grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){
+ .ranking-card{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,1.15fr);align-items:stretch}
+ .ranking-card .card-summary{align-self:stretch}
+ .ranking-card .card-tier-section{border-top:0;border-left:1px solid #333548;display:flex;flex-direction:column;justify-content:center;padding:13px 15px}
+ .ranking-card .tier-tiles{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
+}
+
+/* Quiet, non-interactive New Year sky behind the existing Bliss interface. */
+.celebration-sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.85}
+.shell{position:relative}
+.celebrating .ranking-panel{background:rgba(20,23,33,.70)}
+.celebrating .ranking-card{background:rgba(25,28,41,.86)}
+.celebrating .card-tier-section{background:rgba(23,26,37,.84)}
+.celebration-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:37px;padding:7px 10px;flex:none;border:1px solid #4d435b;background:#242333;color:#bbb0d1;border-radius:9px;font-size:12px;font-weight:650;white-space:nowrap;line-height:1}
+.celebration-toggle>span:first-child{color:#f3cb7e;font-size:16px}
+.celebration-toggle[aria-pressed=true]{border-color:#806747;background:#392f2a;color:#ffe0a2}
+.celebration-toggle:hover{border-color:#b89a6a}
+@media(max-width:700px){.celebration-toggle{width:34px;min-height:34px;padding:0}.celebration-label{display:none}.top-actions{gap:6px}}
+@media(prefers-reduced-motion:reduce){.celebration-sky{display:none!important}}

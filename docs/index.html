@@ -7,11 +7,13 @@
   <meta name="description" content="Bliss Tiers — an independent competitive Minecraft PvP ranking community.">
   <title>Bliss Tiers — Competitive PvP Rankings</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=fullskin1">
+  <link rel="stylesheet" href="styles.css?v=newyear2027">
   <script src="data.js?v=givvgivv1" defer></script>
-  <script src="app.js?v=overall-icon1" defer></script>
+  <script src="app.js?v=newyear2027" defer></script>
+  <script src="celebration.js?v=2027" defer></script>
 </head>
 <body>
+  <canvas id="celebrationCanvas" class="celebration-sky" aria-hidden="true" hidden></canvas>
   <a class="skip" href="#main">Skip to content</a>
   <div class="shell">
     <aside class="sidebar" id="sidebar">
@@ -39,6 +41,7 @@
         <button class="mobile-menu" id="menuToggle" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
         <div class="breadcrumb"><span>Bliss Tiers</span><span class="crumb-divider">/</span><strong id="crumb">Overview</strong></div>
         <div class="top-actions">
+          <button class="celebration-toggle" type="button" id="celebrationToggle" aria-label="Fireworks animation" aria-pressed="false" title="Toggle fireworks" hidden><span aria-hidden="true">✦</span><span class="celebration-label">Fireworks</span></button>
           <button class="searchbutton" id="globalSearch"><span aria-hidden="true">⌕</span><span>Find a player</span><kbd>/</kbd></button>
           <a class="community-link" id="discordLink" target="_blank" rel="noopener noreferrer" hidden>Discord ↗</a>
         </div>
