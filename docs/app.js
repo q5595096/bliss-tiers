@@ -8,6 +8,17 @@
     results: (Array.isArray(raw.results) ? raw.results : []).filter(r => r && r.player && r.mode && r.tier && r.region && r.date)
   };
   const points = { HT1:60, LT1:45, HT2:30, LT2:20, HT3:12, LT3:8, HT4:5, LT4:4, HT5:2, LT5:1 };
+  // Overall achievement titles use the sum of each player's latest verified tiers.
+  const achievements = [
+    { min:400, name:"Combat Grandmaster", key:"grandmaster", symbol:"✦" },
+    { min:250, name:"Combat Master", key:"master", symbol:"✧" },
+    { min:100, name:"Combat Ace", key:"ace", symbol:"✦" },
+    { min:50, name:"Combat Specialist", key:"specialist", symbol:"✧" },
+    { min:20, name:"Combat Cadet", key:"cadet", symbol:"◆" },
+    { min:10, name:"Combat Novice", key:"novice", symbol:"◇" },
+    { min:0, name:"Rookie", key:"rookie", symbol:"·" }
+  ];
+  const achievementFor = total => achievements.find(a=>total>=a.min)||achievements[achievements.length-1];
   const regions = ["EU","NA","SA","AS","ME","AU","AF"];
   const tierNames = Object.keys(points);
   const modeById = new Map(data.gamemodes.map(m => [m.id, m]));
@@ -94,6 +105,60 @@
     return a;
   }
   const badge = tier => e("span","tier "+tier.toLowerCase(),tier);
+  function achievementMark(a) {
+    const mark=e("span","achievement-mark",a.symbol);
+    mark.setAttribute("aria-hidden","true");return mark;
+  }
+  function achievementBadge(total) {
+    const a=achievementFor(total);
+    const chip=add(e("span","achievement-badge achievement-"+a.key),achievementMark(a),e("span","",a.name));
+    chip.title="Overall achievement · "+total+" total points";
+    return chip;
+  }
+  function achievementList() {
+    const list=e("ul","achievement-list");
+    for(const a of achievements) {
+      const row=add(e("li","achievement-row achievement-"+a.key),
+        achievementMark(a),e("strong","achievement-name",a.name),
+        e("span","achievement-threshold",a.min===0?"0–9 points":a.min+"+ points"));
+      add(list,row);
+    }
+    return list;
+  }
+  function pointsTable() {
+    const table=e("table","information-points");
+    add(table,tableHeader(["Tier","High Tier (HT)","Low Tier (LT)"]));
+    const body=e("tbody");
+    for(let i=1;i<=5;i++){
+      const row=e("tr","points-tier-"+i),header=e("th","","Tier "+i);header.scope="row";
+      add(row,header,...["HT"+i,"LT"+i].map(t=>add(e("td"),add(e("span","points-value"),badge(t),e("strong","",String(points[t]))))));
+      add(body,row);
+    }
+    return add(table,body);
+  }
+  function rankingInformation() {
+    const details=e("details","ranking-information");
+    const symbol=e("span","information-symbol","i");symbol.setAttribute("aria-hidden","true");
+    const caret=e("span","information-caret","⌄");caret.setAttribute("aria-hidden","true");
+    add(details,add(e("summary","information-trigger"),symbol,e("span","","Information"),caret));
+    const panel=e("div","information-panel"),controls=e("div","information-switch");
+    controls.setAttribute("role","group");controls.setAttribute("aria-label","Ranking information");
+    const content=e("section","information-content");content.id="rankingInfoContent";
+    const options=[["titles","Titles"],["points","Points"]];
+    const select=key=>{
+      for(const b of controls.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.info===key));
+      content.replaceChildren();
+      if(key==="titles"){
+        add(content,e("h2","","Achievement titles"),e("p","","Titles are earned with your total points across all released gamemodes."),achievementList());
+      }else{
+        add(content,e("h2","","Ranking points"),e("p","","Overall points are the sum of your latest verified tier in each gamemode."),pointsTable());
+      }
+    };
+    for(const [key,label] of options){
+      const b=e("button","information-tab",label);b.type="button";b.dataset.info=key;b.setAttribute("aria-controls",content.id);b.addEventListener("click",()=>select(key));add(controls,b);
+    }
+    add(panel,controls,content);add(details,panel);select("titles");return details;
+  }
   function modeVisual(mode, cls="mode-icon") {
     const wrap=e("span",cls);
     if(typeof mode.image==="string" && /^assets\/[a-zA-Z0-9_-]+\.(png|webp|jpg|jpeg|gif)$/i.test(mode.image)) {
@@ -160,7 +225,7 @@
       const stage=add(e("span","card-stage"),skinPortrait(p.name),e("span","card-rank","#"+rank));
       const name=e("span","card-name",displayName(p.name));name.dataset.profileName=p.name;
       const score=add(e("span","card-score"),e("strong","",String(p.total)),e("span",""," points"));
-      const info=add(e("span","card-info"),add(e("span","card-name-row"),name,e("span","card-arrow","›")),add(e("span","card-meta"),regionBadge(p.region),score));
+      const info=add(e("span","card-info"),add(e("span","card-name-row"),name,e("span","card-arrow","›")),achievementBadge(overallPoints(p)),add(e("span","card-meta"),regionBadge(p.region),score));
       add(summary,stage,info);
       add(card,summary,add(e("div","card-tier-section"),e("span","card-tier-label",mode==="all"?"Gamemode tiers":"Tier"),tierTiles(p,mode)));
       add(cards,card);
@@ -189,6 +254,8 @@
     })).sort((a,b)=>b.total-a.total || a.name.localeCompare(b.name,undefined,{sensitivity:"base"}));
   }
   const players = buildPlayers();
+  const overallPointsByPlayer=new Map(players.map(p=>[playerKey(p.name),p.total]));
+  const overallPoints=p=>overallPointsByPlayer.get(playerKey(p.name))??p.total;
   function playerButton(name) {
     const label=e("span","player-name",displayName(name));label.dataset.profileName=name;
     const button=add(e("button","player-button"),avatar(name),label);
@@ -202,7 +269,7 @@
     const best=add(e("div","profile-best"),modeVisual(modeById.get(p.best.mode),"profile-best-icon"),badge(p.best.tier),e("span","",modeById.get(p.best.mode).name));
     const namedRegion=add(e("div","profile-region"),regionBadge(p.region),e("span","",regionLabels[p.region]||p.region));
     const profileLink=publicProfileLink(p.name);profileLink.textContent="NameMC ↗";profileLink.classList.add("profile-external");
-    const details=add(e("div","profile-details"),title,namedRegion,best,profileLink);
+    const details=add(e("div","profile-details"),title,achievementBadge(p.total),namedRegion,best,profileLink);
     add(body,add(e("div","profile-hero podium-"+Math.min(rank,4)),add(e("div","profile-stage"),skinPortrait(p.name)),details));
     const overall=add(e("div","profile-position podium-"+Math.min(rank,4)),e("span","position-rank","#"+rank),add(e("span","position-info"),add(e("span","position-label"),overallIcon("position-overall-icon"),e("strong","","Overall")),e("small","","All gamemodes")),add(e("span","position-points"),e("strong","",String(p.total)),e("small","","points")));
     add(body,add(e("section","profile-section"),e("h3","","Position"),overall));
@@ -219,7 +286,7 @@
     list.forEach((p,index)=>{
       const row=e("tr"),rank=p.rank||index+1;
       const rankCell=add(e("td","rank-cell"),e("span","rank-number rank-"+Math.min(rank,4),"#"+rank));
-      const playerCell=add(e("td","player-cell"),playerButton(p.name),publicProfileLink(p.name));
+      const playerCell=add(e("td","player-cell"),playerButton(p.name),add(e("div","table-achievement"),achievementBadge(overallPoints(p))),publicProfileLink(p.name));
       const regionCell=add(e("td","region-cell"),e("span","region-pill",p.region));
       const tierCell=e("td","tiers-cell"),tierList=e("div","rank-tier-list");
       for(const [id,r] of p.tiers) {
@@ -321,7 +388,7 @@
     }
     search.addEventListener("input",()=>{rankingQuery=search.value;update()});
     add(filters,searchLabel,selectField("Region",regionOptions,rankingRegion,v=>{rankingRegion=v;update()}),selectField("Tier",[["all","All tiers"],...tierNames.map(t=>[t,t])],rankingTier,v=>{rankingTier=v;update()}),count,layoutChoices);
-    add(panel,filters,content);add(view,modes,panel);
+    add(panel,filters,content);add(view,modes,rankingInformation(),panel);
     add(view,add(e("div","ranking-bottom-note"),e("p","","Points use the latest verified tier in each gamemode."),link("View tier guide →","#tiers")));
     profileFilterRefresh=update;update();
     if(searchFocus){searchFocus=false;requestAnimationFrame(()=>search.focus())}
@@ -366,6 +433,7 @@
       add(grid,c);
     }
     add(view,grid,add(e("div","info-box"),e("strong","","HT = High Tier · LT = Low Tier"),e("p","","HT1 is the highest rank; LT5 is the entry-level rank. Each released gamemode has its own tier ladder. These point values are provisional for pre-season and may be adjusted before launch.")));
+    add(view,add(e("section","achievement-guide panel"),e("h2","","Achievement titles"),e("p","","Your title is determined by your overall points."),achievementList()));
   }
   const renderers={overview:renderOverview,rankings:renderRankings,gamemodes:renderGamemodes,results:renderResults,testers:renderTesters,tiers:renderTiers};
   function render() {

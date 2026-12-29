@@ -258,3 +258,53 @@ main{max-width:1220px;padding-top:34px}
  .breadcrumb strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 }
 @media(max-width:390px){.searchbutton>span:nth-child(2){display:none}.searchbutton{min-width:36px;width:36px;justify-content:center;padding:7px}.searchbutton>span:first-child{margin:0}}
+
+
+/* Bliss ranking information and overall achievement titles. */
+.ranking-information{margin:0 0 14px;min-width:0}
+.information-trigger{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 13px;border:1px solid #55466d;border-radius:10px;background:#28213a;color:#ddd2ff;font-weight:750;cursor:pointer;list-style:none;user-select:none}
+.information-trigger::-webkit-details-marker{display:none}
+.information-trigger:hover{background:#35294c;border-color:#967dc5}
+.information-trigger:focus-visible{outline:2px solid #c5b6ff;outline-offset:3px}
+.information-symbol{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#b49aff;color:#211832;font-weight:900;font-family:Georgia,serif;font-size:16px;line-height:1}
+.information-caret{font-size:19px;color:#b8a5e8;line-height:1;margin-left:12px;transition:transform .15s}
+.ranking-information[open] .information-caret{transform:rotate(180deg)}
+.information-panel{margin-top:8px;padding:clamp(12px,2.1vw,22px);max-width:760px;background:#1a1b29;border:1px solid #514363;border-radius:14px;box-shadow:0 6px 24px #08080d33}
+.information-switch{display:flex;gap:7px;border-bottom:1px solid #37344b;padding-bottom:9px;margin-bottom:16px}
+.information-tab{flex:1;min-height:39px;border:1px solid #3c3650;border-radius:8px;color:#b6b0c9;background:#151622;font-weight:750;text-align:center;padding:7px 12px}
+.information-tab[aria-pressed=true]{color:#f3eaff;background:#44325e;border-color:#9c7bc8}
+.information-tab:hover{color:#fff}
+.information-content h2,.achievement-guide h2{margin:0;font-size:19px;letter-spacing:-.3px}
+.information-content p,.achievement-guide p{margin:4px 0 15px;color:var(--muted);font-size:13px}
+.achievement-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.achievement-row,.achievement-badge{--achievement:#b9b9cd;--achievement-bg:#2b2d3b;--achievement-border:#55576c;color:var(--achievement)}
+.achievement-grandmaster{--achievement:#ffe1a0;--achievement-bg:#463626;--achievement-border:#8f713d}
+.achievement-master{--achievement:#f5ce77;--achievement-bg:#403428;--achievement-border:#7b633b}
+.achievement-ace{--achievement:#ffacc4;--achievement-bg:#41283b;--achievement-border:#86516c}
+.achievement-specialist{--achievement:#dab0ff;--achievement-bg:#362747;--achievement-border:#795095}
+.achievement-cadet{--achievement:#c4b8ff;--achievement-bg:#302c49;--achievement-border:#625b94}
+.achievement-novice{--achievement:#abcbff;--achievement-bg:#28374c;--achievement-border:#4c6690}
+.achievement-row{display:flex;gap:10px;align-items:center;padding:9px 10px;background:#20212f;border-radius:8px;border:1px solid #363547;border-left:3px solid var(--achievement);min-width:0}
+.achievement-mark{display:grid;place-items:center;flex:none;width:24px;height:24px;line-height:1;font-size:16px;font-weight:800;background:var(--achievement-bg);border-radius:7px;border:1px solid var(--achievement-border);color:var(--achievement)}
+.achievement-name{flex:1;min-width:0;line-height:1.3;font-size:13px;overflow-wrap:anywhere}
+.achievement-threshold{white-space:nowrap;color:#c5c1d4;font-size:12px;font-variant-numeric:tabular-nums}
+.achievement-badge{display:inline-flex;align-items:center;gap:5px;max-width:100%;width:fit-content;padding:3px 7px 3px 4px;line-height:1.25;font-size:11px;font-weight:750;border:1px solid var(--achievement-border);background:var(--achievement-bg);border-radius:7px}
+.achievement-badge .achievement-mark{width:18px;height:18px;line-height:1;font-size:12px;border:0;background:transparent}
+.achievement-badge>span:last-child{min-width:0;overflow-wrap:anywhere}
+.table-achievement{margin:3px 0 0 54px}
+.achievement-guide{margin-top:18px;padding:clamp(13px,2vw,22px)}
+.achievement-guide .achievement-list{max-width:760px}
+.information-points{width:100%;border-collapse:separate;border-spacing:0 5px;text-align:left;table-layout:fixed;font-size:13px}
+.information-points thead th{padding:0 6px 5px;color:#aaa9bf;font-size:11px;font-weight:700}
+.information-points thead th:first-child{width:24%}
+.information-points tbody th,.information-points td{padding:9px 6px;background:#242432;border-top:1px solid #3a384b;border-bottom:1px solid #3a384b}
+.information-points tbody th{border-radius:8px 0 0 8px;border-left:3px solid #747286;font-weight:750;color:#c2bfd1}
+.information-points tbody td:last-child{border-radius:0 8px 8px 0;border-right:1px solid #3a384b}
+.information-points .points-tier-1 th{color:#f8d78e;border-left-color:#e1b664}
+.information-points .points-tier-2 th{color:#d9e0f0;border-left-color:#b4bfd2}
+.information-points .points-tier-3 th{color:#eab99b;border-left-color:#c28c6a}
+.points-value{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.points-value .tier{font-size:11px;min-width:32px;padding:3px 5px}
+.points-value strong{font-size:14px;font-variant-numeric:tabular-nums;color:#f1edfc}
+@media(max-width:700px){.table-achievement{margin-left:41px}.information-panel{width:100%}.achievement-row{gap:7px;padding:8px 7px}.achievement-threshold{font-size:11px}.points-value{gap:4px}.information-points thead th{font-size:10px}}
+@media(max-width:370px){.achievement-name{font-size:12px}.achievement-badge{font-size:10px}.information-points tbody th,.information-points td{padding:7px 4px}}
