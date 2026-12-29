@@ -493,3 +493,25 @@ main{width:min(100%,var(--content-width));max-width:none;padding:26px 24px 24px}
 .nav-overview-icon{display:block;width:24px;height:24px;object-fit:contain;image-rendering:auto}
 
 .navicon picture{display:block}.nav-rankings-icon{display:block;width:24px;height:24px;object-fit:contain;image-rendering:auto}
+
+/* Community resources */
+.resources-desktop{display:none}
+.resources-label{margin-top:24px}
+.resource-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.resource-card{padding:21px;display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-width:0;border-color:var(--compact-line)}
+.resource-card-heading{display:flex;align-items:center;gap:12px}
+.resource-card-heading h2{margin:0;font-size:17px;line-height:1.3}
+.resource-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;font-size:26px;font-weight:750;color:#c9b9ff;background:#2e2847;border:1px solid #514369}
+.resource-discord .resource-icon{color:#c4caff;background:#292d4b;border-color:#494f82}
+.resource-minecraft .resource-icon{color:#a7e1b5;background:#253b34;border-color:#3e6452}
+.resource-partners .resource-icon{color:#f5d894;background:#3d3327;border-color:#69563b}
+.resource-description{color:var(--muted);margin:0;font-size:13px;line-height:1.6}
+.resource-status{color:var(--muted);font-size:12px;border:1px solid var(--compact-line);border-radius:8px;background:#20212f;padding:5px 10px;margin-top:auto}
+.resource-action{max-width:100%;white-space:normal;text-align:center}
+.resource-server{display:flex;flex-wrap:wrap;align-items:center;gap:10px;max-width:100%}
+.resource-address{padding:9px 11px;background:#13141f;border:1px solid var(--compact-line);border-radius:8px;overflow-wrap:anywhere;user-select:all;max-width:100%}
+.resource-feedback{font-size:12px;color:var(--muted);flex-basis:100%}
+.resource-partners{display:grid;gap:8px;padding:0;list-style:none;margin:0;width:100%}
+@media(min-width:1101px){.resources-mobile{display:none!important}.navigation .resources-desktop{display:flex}}
+@media(max-width:1100px){.sidebar .navigation{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.sidebar .brand,.sidebar-bottom{flex-shrink:0}}
+@media(max-width:760px){.resource-grid{grid-template-columns:1fr;gap:12px}.resource-card{padding:17px}}

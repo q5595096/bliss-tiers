@@ -24,7 +24,7 @@
   const modeById = new Map(data.gamemodes.map(m => [m.id, m]));
   const validResults = data.results.filter(r => modeById.has(r.mode) && Object.hasOwn(points, r.tier) && regions.includes(r.region) && !Number.isNaN(Date.parse(r.date)));
   const latestResults = [...validResults].sort((a,b) => Date.parse(b.date)-Date.parse(a.date));
-  const routes = { overview:"Overview", rankings:"Leaderboard", gamemodes:"Gamemodes", results:"Test results", testers:"Testers", tiers:"Tier guide" };
+  const routes = { overview:"Overview", rankings:"Leaderboard", gamemodes:"Gamemodes", results:"Test results", testers:"Testers", tiers:"Tier guide", resources:"Resources", discord:"Discord", "minecraft-server":"Minecraft Server", "affiliate-partners":"Affiliate Partners" };
   const view = document.querySelector("#view");
   const crumb = document.querySelector("#crumb");
   const dialog = document.querySelector("#playerDialog");
@@ -478,12 +478,70 @@
     add(view,grid,add(e("div","info-box"),e("strong","","HT = High Tier · LT = Low Tier"),e("p","","HT1 is the highest rank; LT5 is the entry-level rank. Each released gamemode has its own tier ladder. These point values are provisional for pre-season and may be adjusted before launch.")));
     add(view,add(e("section","achievement-guide panel"),e("h2","","Achievement titles"),e("p","","Your title is determined by your overall points."),achievementList()));
   }
-  const renderers={overview:renderOverview,rankings:renderRankings,gamemodes:renderGamemodes,results:renderResults,testers:renderTesters,tiers:renderTiers};
+  const resourceSpecs = [
+    {id:"discord",title:"Discord",icon:"☏",description:"Community announcements, support and tier testing.",accent:"discord"},
+    {id:"minecraft-server",title:"Minecraft Server",icon:"▦",description:"Server address for Bliss Tiers.",accent:"minecraft"},
+    {id:"affiliate-partners",title:"Affiliate Partners",icon:"∞",description:"Official community partners and affiliates.",accent:"partners"}
+  ];
+  const httpsResource = value => {
+    try {const url=new URL(value);return url.protocol==="https:"&&!url.username&&!url.password?url:null;}catch{return null;}
+  };
+  function externalResource(text,url){
+    const a=link(text,url.href,"button secondary resource-action");a.target="_blank";a.rel="noopener noreferrer";return a;
+  }
+  function resourceCard(spec,showTitle=true){
+    const card=e("article","panel resource-card resource-"+spec.accent);
+    const heading=add(e("div","resource-card-heading"),e("span","resource-icon",spec.icon));
+    heading.firstChild.setAttribute("aria-hidden","true");
+    if(showTitle)add(heading,e("h2","",spec.title));
+    add(card,heading,e("p","resource-description",spec.description));
+    let available=false;
+    if(spec.id==="discord"){
+      const url=httpsResource(raw.discordUrl);
+      if(url&&["discord.gg","discord.com","www.discord.com"].includes(url.hostname)){
+        add(card,externalResource("Join Discord ↗",url));available=true;
+      }
+    }
+    if(spec.id==="minecraft-server"){
+      const address=typeof raw.minecraftServer==="string"?raw.minecraftServer.trim():"";
+      if(address){
+        const addressText=e("code","resource-address",address),copy=e("button","button secondary resource-action","Copy server address"),feedback=e("span","resource-feedback");
+        copy.type="button";feedback.setAttribute("role","status");
+        copy.addEventListener("click",async()=>{
+          try{await navigator.clipboard.writeText(address);feedback.textContent="Copied!";}
+          catch{feedback.textContent="Select and copy the address above.";}
+        });
+        add(card,add(e("div","resource-server"),addressText,copy,feedback));available=true;
+      }
+    }
+    if(spec.id==="affiliate-partners"){
+      const list=e("ul","resource-partners");
+      for(const partner of (Array.isArray(raw.affiliatePartners)?raw.affiliatePartners:[])){
+        if(!partner||typeof partner.name!=="string"||!partner.name.trim())continue;
+        const url=httpsResource(partner.url);
+        add(list,add(e("li","resource-partner"),url?externalResource(partner.name+" ↗",url):e("strong","",partner.name)));
+      }
+      if(list.children.length){add(card,list);available=true;}
+    }
+    if(!available)add(card,e("span","resource-status","Coming soon"));
+    return card;
+  }
+  function renderResources(){
+    add(view,add(e("div","page-heading"),e("h1","","Resources")));
+    const grid=e("div","resource-grid");
+    for(const spec of resourceSpecs)add(grid,resourceCard(spec));
+    add(view,grid);
+  }
+  function renderResource(id){
+    const spec=resourceSpecs.find(item=>item.id===id);
+    add(view,add(e("div","page-heading"),e("h1","",spec.title)),resourceCard(spec,false));
+  }
+  const renderers={overview:renderOverview,rankings:renderRankings,gamemodes:renderGamemodes,results:renderResults,testers:renderTesters,tiers:renderTiers,resources:renderResources,discord:()=>renderResource("discord"),"minecraft-server":()=>renderResource("minecraft-server"),"affiliate-partners":()=>renderResource("affiliate-partners")};
   function render() {
     const hash=location.hash.slice(1).toLowerCase();const route=Object.hasOwn(routes,hash)?hash:"rankings";profileFilterRefresh=null;
     crumb.textContent=routes[route];
     document.title=routes[route]+" · Bliss Tiers";
-    for(const nav of document.querySelectorAll(".navlink")) { const active=nav.dataset.route===route;nav.classList.toggle("active",active);if(active)nav.setAttribute("aria-current","page");else nav.removeAttribute("aria-current");}
+    for(const nav of document.querySelectorAll(".navlink")) { const active=nav.dataset.route===route||(nav.dataset.route==="resources"&&resourceSpecs.some(spec=>spec.id===route));nav.classList.toggle("active",active);if(active)nav.setAttribute("aria-current","page");else nav.removeAttribute("aria-current");}
     view.replaceChildren();renderers[route]();closeMenu();
     window.scrollTo(0,0);
   }

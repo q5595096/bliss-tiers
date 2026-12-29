@@ -2,6 +2,8 @@
 window.BLISS_DATA = {
   "season": "Pre-season",
   "discordUrl": "",
+  "minecraftServer": "",
+  "affiliatePartners": [],
   "gamemodes": [
     {
       "id": "auratus",
