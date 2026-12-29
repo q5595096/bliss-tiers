@@ -31,6 +31,13 @@ window.BLISS_DATA = {
       "description": "Rules and testing details coming soon.",
       "image": "assets/heretic.png",
       "published": true
+    },
+    {
+      "id": "prismatic",
+      "name": "Prismatic",
+      "description": "Rules and testing details coming soon.",
+      "image": "assets/prismatic.webp",
+      "published": true
     }
   ],
   "testers": [
