@@ -18,7 +18,13 @@ window.BLISS_DATA = {
       "published": true
     }
   ],
-  "testers": [],
+  "testers": [
+    {
+      "name": "7ev5",
+      "role": "Tester",
+      "region": "EU"
+    }
+  ],
   "profiles": {
     "7ev5": {
       "uuid": "93a550c4416f43c0855dfd13d6904830"
