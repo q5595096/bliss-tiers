@@ -24,7 +24,7 @@
   const modeById = new Map(data.gamemodes.map(m => [m.id, m]));
   const validResults = data.results.filter(r => modeById.has(r.mode) && Object.hasOwn(points, r.tier) && regions.includes(r.region) && !Number.isNaN(Date.parse(r.date)));
   const latestResults = [...validResults].sort((a,b) => Date.parse(b.date)-Date.parse(a.date));
-  const routes = { overview:"Overview", rankings:"Leaderboard", gamemodes:"Gamemodes", results:"Test results", testers:"Testers", tiers:"Tier guide", resources:"Resources", discord:"Discord", "minecraft-server":"Minecraft Server", "affiliate-partners":"Affiliate Partners" };
+  const routes = { overview:"Overview", rankings:"Leaderboard", gamemodes:"Gamemodes", results:"Test results", testers:"Testers", tiers:"Tier guide", resources:"Resources", discord:"Discord", "minecraft-server":"Minecraft Server", "affiliate-partners":"Affiliate Partners", tiertagger:"Tiertagger" };
   const view = document.querySelector("#view");
   const crumb = document.querySelector("#crumb");
   const dialog = document.querySelector("#playerDialog");
@@ -481,7 +481,8 @@
   const resourceSpecs = [
     {id:"discord",title:"Discord",image:"assets/discord-icon.png",icon:"☏",description:"The official Bliss Tiers Discord is where you can find all the information you need, including gamemode details, rules and announcements. You can request tier tests, contact testers and stay up to date with the community.",accent:"discord"},
     {id:"minecraft-server",title:"Minecraft Server",image:"assets/minecraft-server-icon.png",icon:"▦",description:"Server address for Bliss Tiers.",accent:"minecraft"},
-    {id:"affiliate-partners",title:"Affiliate Partners",icon:"∞",description:"Official community partners and affiliates.",accent:"partners"}
+    {id:"affiliate-partners",title:"Affiliate Partners",icon:"∞",description:"Official community partners and affiliates.",accent:"partners"},
+    {id:"tiertagger",title:"Tiertagger",icon:"⌁",description:"A dedicated tier-tagging tool for the Bliss Tiers community. Tiertagger is currently in development and will be released soon.",accent:"tiertagger"}
   ];
   const httpsResource = value => {
     try {const url=new URL(value);return url.protocol==="https:"&&!url.username&&!url.password?url:null;}catch{return null;}
@@ -567,6 +568,11 @@
       if(list.children.length){add(card,list);available=true;}
     }
     if(!available)add(card,e("span","resource-status","Coming soon"));
+    if(spec.id==="tiertagger"){
+      card.classList.add("resource-coming-soon-link");card.tabIndex=0;card.setAttribute("role","link");card.setAttribute("aria-label","Tiertagger — coming soon");
+      const open=()=>{location.hash="tiertagger"};
+      card.addEventListener("click",open);card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
+    }
     return card;
   }
   function renderResources(){
@@ -588,7 +594,7 @@
     add(card.querySelector(".resource-card-heading"),e("h2","",minecraft?"Bliss PvP Club":"Bliss Tiers Community"));
     add(view,add(e("section","panel discord-hero"+(minecraft?" minecraft-hero":"")),banner,card));
   }
-  const renderers={overview:renderOverview,rankings:renderRankings,gamemodes:renderGamemodes,results:renderResults,testers:renderTesters,tiers:renderTiers,resources:renderResources,discord:()=>renderResource("discord"),"minecraft-server":()=>renderResource("minecraft-server"),"affiliate-partners":()=>renderResource("affiliate-partners")};
+  const renderers={overview:renderOverview,rankings:renderRankings,gamemodes:renderGamemodes,results:renderResults,testers:renderTesters,tiers:renderTiers,resources:renderResources,discord:()=>renderResource("discord"),"minecraft-server":()=>renderResource("minecraft-server"),"affiliate-partners":()=>renderResource("affiliate-partners"),tiertagger:()=>renderResource("tiertagger")};
   function render() {
     const hash=location.hash.slice(1).toLowerCase();const route=Object.hasOwn(routes,hash)?hash:"rankings";profileFilterRefresh=null;
     crumb.textContent=routes[route];
