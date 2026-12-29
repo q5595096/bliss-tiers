@@ -479,7 +479,7 @@
     add(view,add(e("section","achievement-guide panel"),e("h2","","Achievement titles"),e("p","","Your title is determined by your overall points."),achievementList()));
   }
   const resourceSpecs = [
-    {id:"discord",title:"Discord",icon:"☏",description:"Community announcements, support and tier testing.",accent:"discord"},
+    {id:"discord",title:"Discord",icon:"☏",description:"The official Bliss Tiers Discord is where you can find all the information you need, including gamemode details, rules and announcements. You can request tier tests, contact testers and stay up to date with the community.",accent:"discord"},
     {id:"minecraft-server",title:"Minecraft Server",icon:"▦",description:"Server address for Bliss Tiers.",accent:"minecraft"},
     {id:"affiliate-partners",title:"Affiliate Partners",icon:"∞",description:"Official community partners and affiliates.",accent:"partners"}
   ];
@@ -494,14 +494,16 @@
     const heading=add(e("div","resource-card-heading"),e("span","resource-icon",spec.icon));
     heading.firstChild.setAttribute("aria-hidden","true");
     if(showTitle)add(heading,e("h2","",spec.title));
-    add(card,heading,e("p","resource-description",spec.description));
+    add(card,heading);
+    if(spec.id!=="discord")add(card,e("p","resource-description",spec.description));
     let available=false;
     if(spec.id==="discord"){
       const url=httpsResource(raw.discordUrl);
       if(url&&["discord.gg","discord.com","www.discord.com"].includes(url.hostname)){
-        add(card,externalResource("Join Discord ↗",url));available=true;
+        const join=externalResource("Join Discord ↗",url);join.classList.add("resource-discord-join");add(card,join);available=true;
       }
     }
+    if(spec.id==="discord")add(card,e("p","resource-description",spec.description));
     if(spec.id==="minecraft-server"){
       const address=typeof raw.minecraftServer==="string"?raw.minecraftServer.trim():"";
       if(address){
@@ -576,8 +578,6 @@
     if(event.key==="Escape"){closeMenu();const info=document.querySelector(".ranking-information[open]");if(info){info.open=false;info.querySelector("summary")?.focus();}}
     if(event.key==="/"&&!dialog.open&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!event.ctrlKey&&!event.metaKey){event.preventDefault();focusSearch()}
   });
-  // Only render user-supplied Discord invites on expected Discord domains.
-  try {const url=new URL(raw.discordUrl);if(url.protocol==="https:"&&["discord.gg","discord.com","www.discord.com"].includes(url.hostname)){const a=document.querySelector("#discordLink");a.href=url.href;a.hidden=false}}catch{}
   document.querySelector("#year").textContent=new Date().getFullYear();
   document.querySelector(".season strong").textContent=data.season;
   document.querySelector(".season small").textContent=data.gamemodes.length?"Season rankings":"Preparing for launch";

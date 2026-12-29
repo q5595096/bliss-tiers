@@ -1,7 +1,7 @@
 // Public site data. Never put unrevealed mode names or private information here.
 window.BLISS_DATA = {
   "season": "Pre-season",
-  "discordUrl": "",
+  "discordUrl": "https://discord.gg/p4s5PnwBu7",
   "minecraftServer": "",
   "affiliatePartners": [],
   "gamemodes": [
