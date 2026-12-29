@@ -7,9 +7,9 @@
   <meta name="description" content="Bliss Tiers — an independent competitive Minecraft PvP ranking community.">
   <title>Bliss Tiers — Competitive PvP Rankings</title>
   <link rel="icon" href="assets/bliss-logo.webp" type="image/webp" sizes="1254x1254">
-  <link rel="stylesheet" href="styles.css?v=rankinfo1">
+  <link rel="stylesheet" href="styles.css?v=blisscompact2">
   <script src="data.js?v=givvgivv1" defer></script>
-  <script src="app.js?v=rankinfo1" defer></script>
+  <script src="app.js?v=blisscompact2" defer></script>
   <script src="celebration.js?v=2027bright" defer></script>
 </head>
 <body>
@@ -31,6 +31,7 @@
         <a href="#testers" class="navlink" data-route="testers"><span class="navicon" aria-hidden="true">✦</span> Testers</a>
         <a href="#tiers" class="navlink" data-route="tiers"><span class="navicon" aria-hidden="true">☷</span> Tier guide</a>
       </nav>
+      <div id="desktopActions" class="desktop-action-slot"></div>
       <div class="sidebar-bottom">
         <div class="season"><span class="season-dot"></span><div><strong>Pre-season</strong><small>Preparing for launch</small></div></div>
         <a href="https://www.minecraft.net/" class="footer-note" target="_blank" rel="noopener noreferrer">Independent Minecraft community.</a>
@@ -40,11 +41,11 @@
       <header class="topbar">
         <button class="mobile-menu" id="menuToggle" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
         <div class="breadcrumb"><span>Bliss Tiers</span><span class="crumb-divider">/</span><a class="mobile-brand" href="#overview" aria-label="Bliss Tiers home"><img src="assets/bliss-logo.webp" alt="" width="30" height="30"></a><strong id="crumb">Overview</strong></div>
-        <div class="top-actions">
+        <div id="mobileActions" class="mobile-action-slot"><div class="top-actions">
           <button class="celebration-toggle" type="button" id="celebrationToggle" aria-label="Fireworks animation" aria-pressed="false" title="Toggle fireworks" hidden><span aria-hidden="true">✦</span><span class="celebration-label">Fireworks</span></button>
           <button class="searchbutton" id="globalSearch" aria-label="Find a player"><span aria-hidden="true">⌕</span><span>Find a player</span><kbd>/</kbd></button>
           <a class="community-link" id="discordLink" target="_blank" rel="noopener noreferrer" hidden>Discord ↗</a>
-        </div>
+        </div></div>
       </header>
       <main id="main" tabindex="-1">
         <div id="view"></div>

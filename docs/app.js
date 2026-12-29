@@ -36,9 +36,8 @@
   let rankingRegion = "all";
   let rankingQuery = "";
   let rankingTier = "all";
-  let rankingLayout = "cards";
-  const cardBreakpoint=window.matchMedia("(max-width: 760px)");
-  const useCards=()=>rankingLayout==="cards"||(rankingLayout==="auto"&&cardBreakpoint.matches);
+  let rankingLayout = "rows";
+  const wideHeader=window.matchMedia("(min-width: 1101px)");
   let resultRegion = "all";
   let resultMode = "all";
   const e = (tag, cls, txt) => { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; };
@@ -234,6 +233,40 @@
     else add(frag,filtered?empty("⌕","No matching players","Try another username, region or tier."):empty("▥","The ladder is waiting","No verified players have been ranked yet.",preview?["Explore gamemodes →","#gamemodes"]:undefined));
     return frag;
   }
+  // A compact, Bliss-branded leaderboard with full skins and a responsive tier rack.
+  function compactTiers(p,mode) {
+    const rack=e("div","compact-tier-rack");
+    for(const m of data.gamemodes.filter(m=>mode==="all"||m.id===mode)){
+      const r=p.tiers.get(m.id),item=e("div","compact-tier"+(r?"":" compact-unranked"));
+      item.title=m.name+" · "+(r?r.tier:"Unranked");item.setAttribute("aria-label",item.title);
+      add(item,modeVisual(m,"compact-mode-icon"),r?badge(r.tier):e("span","tier no-tier","—"),e("span","compact-mode-name",m.name));
+      add(rack,item);
+    }
+    return rack;
+  }
+  function rankingRows(list,{mode="all",filtered=false,preview=false}={}) {
+    if(!list.length)return filtered?empty("⌕","No matching players","Try another username, region or tier."):empty("▥","The ladder is waiting","No verified players have been ranked yet.",preview?["Explore gamemodes →","#gamemodes"]:undefined);
+    const container=e("div","compact-rows");
+    const header=add(e("div","compact-row-head"),e("span","","Rank"),e("span","","Player"),e("span","","Region"),e("span","",mode==="all"?"Gamemode tiers":"Tier"));
+    header.setAttribute("aria-hidden","true");add(container,header);
+    for(const [index,p] of list.entries()){
+      const rank=p.rank||index+1, row=e("article","compact-row podium-"+Math.min(rank,4));
+      const position=e("span","compact-position","#"+rank);position.setAttribute("aria-label","Rank "+rank);
+      const button=e("button","compact-player");button.type="button";button.addEventListener("click",()=>showPlayer(p.name));
+      const name=e("strong","compact-player-name",displayName(p.name));name.dataset.profileName=p.name;
+      const score=e("span","compact-score",p.total+" pts");
+      score.title=p.total+" points"+(mode==="all"?" overall":" in this gamemode");
+      const details=add(e("span","compact-player-details"),name,add(e("span","compact-player-meta"),achievementBadge(overallPoints(p)),score));
+      add(button,add(e("span","compact-skin"),skinPortrait(p.name)),details,e("span","compact-arrow","›"));
+      add(row,position,button,add(e("div","compact-region"),regionBadge(p.region)),compactTiers(p,mode));add(container,row);
+    }
+    return container;
+  }
+  function rankingDisplay(list,opts){
+    if(rankingLayout==="cards")return rankingCards(list,opts);
+    if(rankingLayout==="table")return leaderboard(list,opts);
+    return rankingRows(list,opts);
+  }
   const empty = (icon,title,description,action) => {
     const node = add(e("div","empty"), e("div","empty-icon",icon), e("h3","",title), e("p","",description));
     if(action) add(node,link(action[0],action[1]));
@@ -337,7 +370,7 @@
     for(const [icon,value,label] of [["♙",players.length,"Ranked players"],["◆",data.gamemodes.length,"Released modes"],["◷",validResults.length,"Test results"],["✦",data.testers.length,"Testers"]]){
       add(stats,add(e("article","stat"),e("div","stat-icon",icon),add(e("div"),e("div","stat-value",String(value)),e("div","stat-label",label))));
     }
-    add(view.querySelector("#overviewLeaderboard"),useCards()?rankingCards(players.slice(0,5),{preview:true}):leaderboard(players.slice(0,5),{preview:true}));
+    add(view.querySelector("#overviewLeaderboard"),rankingDisplay(players.slice(0,5),{preview:true}));
     add(view.querySelector("#overviewResults"),resultList(latestResults,4));
     add(view.querySelector("#overviewTesters"),testerList(data.testers.slice(0,4),true));
     if(data.gamemodes.length) {
@@ -355,14 +388,18 @@
   const modesOptions=()=>[["all","Overall"],...data.gamemodes.map(m=>[m.id,m.name])];
   const regionOptions=[["all","All regions"],...regions.map(region=>[region,region])];
   function renderRankings() {
-    const head=add(e("div","ranking-heading"),pageHeader("Rankings","The competitive Bliss Tiers ladder."),add(e("div","ranking-summary"),e("span","season-dot"),e("span","",data.season),e("strong","",players.length+" ranked")));
+    const head=add(e("div","ranking-heading"),add(e("div","page-heading"),e("h1","","Rankings")),add(e("div","ranking-summary"),e("span","season-dot"),e("span","",data.season),e("strong","",players.length+" ranked")));
     add(view,head);
     const modes=e("div","mode-tabs");modes.setAttribute("aria-label","Gamemode filter");
-    const panel=e("section","panel ranking-panel"), filters=e("div","filters");
+    const panel=e("section","panel ranking-panel compact-ranking-panel"), filters=e("div","filters compact-filters");filters.id="rankingFilters";
     const search=e("input");search.type="search";search.id="playerSearch";search.placeholder="Search player…";search.value=rankingQuery;
     const searchLabel=add(e("label","field search"),e("span","","Player search"),search);
-    const content=e("div");const count=e("span","count");
-    const layoutChoices=e("div","ranking-view-switch");layoutChoices.setAttribute("aria-label","Ranking layout");
+    const content=e("div","rankings-content");const count=e("span","count");count.setAttribute("aria-live","polite");
+    const layoutChoices=e("div","ranking-view-switch");layoutChoices.setAttribute("role","group");layoutChoices.setAttribute("aria-label","Ranking layout");
+    const filterButton=e("button","compact-filter-button","Filters");filterButton.type="button";filterButton.setAttribute("aria-controls",filters.id);
+    const setFilters=open=>{filters.hidden=!open;filterButton.setAttribute("aria-expanded",String(open));};
+    filterButton.addEventListener("click",()=>setFilters(filters.hidden));
+    setFilters(Boolean(rankingQuery||rankingRegion!=="all"||rankingTier!=="all"||searchFocus));
     const choices=[{id:"all",name:"Overall"},...data.gamemodes];
     function refreshSelected() {
       for(const b of modes.querySelectorAll("button")) {const active=b.dataset.mode===rankingMode;b.classList.toggle("selected",active);b.setAttribute("aria-pressed",String(active));}
@@ -374,8 +411,9 @@
       count.textContent=list.length+" player"+(list.length!==1?"s":"");
       refreshSelected();
       const opts={mode:rankingMode,filtered:rankingRegion!=="all"||rankingTier!=="all"||rankingQuery.trim()!==""};
-      content.replaceChildren(useCards()?rankingCards(list,opts):leaderboard(list,opts));
-      for(const b of layoutChoices.querySelectorAll("button")){const selected=(b.dataset.layout==="cards")===useCards();b.setAttribute("aria-pressed",String(selected));b.classList.toggle("selected",selected);}
+      content.replaceChildren(rankingDisplay(list,opts));
+      filterButton.textContent="Filters"+((rankingQuery?1:0)+(rankingRegion!=="all"?1:0)+(rankingTier!=="all"?1:0)>0?" · Active":"");
+      for(const b of layoutChoices.querySelectorAll("button")){const selected=b.dataset.layout===rankingLayout;b.setAttribute("aria-pressed",String(selected));b.classList.toggle("selected",selected);}
     };
     for(const m of choices) {
       const b=e("button","mode-tab");b.type="button";b.dataset.mode=m.id;
@@ -383,15 +421,20 @@
       b.addEventListener("click",()=>{rankingMode=m.id;update()});
       add(modes,b);
     }
-    for(const [id,label] of [["cards","Cards"],["table","Table"]]){
+    for(const [id,label] of [["rows","Rows"],["cards","Cards"],["table","Table"]]){
       const b=e("button","view-choice",label);b.type="button";b.dataset.layout=id;b.addEventListener("click",()=>{rankingLayout=id;update()});add(layoutChoices,b);
     }
     search.addEventListener("input",()=>{rankingQuery=search.value;update()});
-    add(filters,searchLabel,selectField("Region",regionOptions,rankingRegion,v=>{rankingRegion=v;update()}),selectField("Tier",[["all","All tiers"],...tierNames.map(t=>[t,t])],rankingTier,v=>{rankingTier=v;update()}),count,layoutChoices);
-    add(panel,filters,content);add(view,modes,rankingInformation(),panel);
+    const clear=e("button","clear-ranking-filters","Clear");clear.type="button";clear.addEventListener("click",()=>{
+      rankingQuery="";rankingTier="all";rankingRegion="all";search.value="";
+      for(const select of filters.querySelectorAll("select"))select.value="all";update();
+    });
+    add(filters,searchLabel,selectField("Region",regionOptions,rankingRegion,v=>{rankingRegion=v;update()}),selectField("Tier",[["all","All tiers"],...tierNames.map(t=>[t,t])],rankingTier,v=>{rankingTier=v;update()}),clear);
+    const toolbar=add(e("div","leaderboard-toolbar"),count,add(e("div","leaderboard-actions"),filterButton,layoutChoices,rankingInformation()));
+    add(panel,toolbar,filters,content);add(view,modes,panel);
     add(view,add(e("div","ranking-bottom-note"),e("p","","Points use the latest verified tier in each gamemode."),link("View tier guide →","#tiers")));
     profileFilterRefresh=update;update();
-    if(searchFocus){searchFocus=false;requestAnimationFrame(()=>search.focus())}
+    if(searchFocus){searchFocus=false;setFilters(true);requestAnimationFrame(()=>search.focus())}
   }
   function renderGamemodes() {
     add(view,pageHeader("Gamemodes","Discover the custom PvP gamemodes as they become available."));
@@ -446,9 +489,22 @@
   }
   function closeMenu(){sidebar.classList.remove("open");backdrop.hidden=true;menuToggle.setAttribute("aria-expanded","false");menuToggle.setAttribute("aria-label","Open menu");}
   function focusSearch(){
-    if(location.hash.toLowerCase()==="#rankings")document.querySelector("#playerSearch")?.focus();
+    const search=document.querySelector("#playerSearch"),filters=document.querySelector("#rankingFilters");
+    if(search&&filters){if(filters.hidden)document.querySelector(".compact-filter-button")?.click();search.focus();}
     else {searchFocus=true;location.hash="rankings"}
   }
+  // The same search, fireworks and community controls are moved between the
+  // desktop navigation bar and compact mobile header, keeping one live control.
+  function placeHeaderActions(){
+    const actions=document.querySelector(".top-actions"),target=document.querySelector(wideHeader.matches?"#desktopActions":"#mobileActions");
+    if(actions&&target&&actions.parentNode!==target)target.append(actions);
+    closeMenu();
+  }
+  wideHeader.addEventListener("change",placeHeaderActions);placeHeaderActions();
+  document.addEventListener("click",event=>{
+    const opened=document.querySelector(".ranking-information[open]");
+    if(opened&&!opened.contains(event.target))opened.open=false;
+  });
   menuToggle.addEventListener("click",()=>{
     if(sidebar.classList.contains("open"))closeMenu();
     else {sidebar.classList.add("open");backdrop.hidden=false;menuToggle.setAttribute("aria-expanded","true");menuToggle.setAttribute("aria-label","Close menu");}
@@ -459,7 +515,7 @@
   document.querySelector("#closeDialog").addEventListener("click",()=>dialog.close());
   dialog.addEventListener("click",event=>{if(event.target===dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close()}});
   document.addEventListener("keydown",event=>{
-    if(event.key==="Escape")closeMenu();
+    if(event.key==="Escape"){closeMenu();const info=document.querySelector(".ranking-information[open]");if(info){info.open=false;info.querySelector("summary")?.focus();}}
     if(event.key==="/"&&!dialog.open&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!event.ctrlKey&&!event.metaKey){event.preventDefault();focusSearch()}
   });
   // Only render user-supplied Discord invites on expected Discord domains.
@@ -467,6 +523,6 @@
   document.querySelector("#year").textContent=new Date().getFullYear();
   document.querySelector(".season strong").textContent=data.season;
   document.querySelector(".season small").textContent=data.gamemodes.length?"Season rankings":"Preparing for launch";
-  window.addEventListener("hashchange",render);cardBreakpoint.addEventListener("change",()=>{if(rankingLayout==="auto"){const route=location.hash.slice(1).toLowerCase();if(route==="overview")render();else if(profileFilterRefresh)profileFilterRefresh();}});render();syncPublicProfiles();
+  window.addEventListener("hashchange",render);render();syncPublicProfiles();
   setInterval(()=>{if(!document.hidden)syncPublicProfiles()},15*60*1000);
 })();
