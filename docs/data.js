@@ -54,20 +54,36 @@ window.BLISS_DATA = {
   },
   "results": [
     {
-      "player": "7ev5",
-      "mode": "auratus",
-      "tier": "LT3",
-      "region": "EU",
-      "date": "2026-12-28",
-      "tester": ""
+        "player": "Givvgivv",
+        "mode": "heretic",
+        "tier": "LT3",
+        "region": "NA",
+        "date": "2026-12-29",
+        "tester": ""
     },
     {
-      "player": "Givvgivv",
-      "mode": "heretic",
-      "tier": "LT3",
-      "region": "NA",
-      "date": "2026-12-29",
-      "tester": ""
+        "player": "7ev5",
+        "mode": "auratus",
+        "tier": "HT1",
+        "region": "EU",
+        "date": "2026-12-29",
+        "tester": ""
+    },
+    {
+        "player": "7ev5",
+        "mode": "heretic",
+        "tier": "HT1",
+        "region": "EU",
+        "date": "2026-12-29",
+        "tester": ""
+    },
+    {
+        "player": "7ev5",
+        "mode": "prismatic",
+        "tier": "HT1",
+        "region": "EU",
+        "date": "2026-12-29",
+        "tester": ""
     }
-  ]
+]
 };
