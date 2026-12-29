@@ -417,7 +417,7 @@
     };
     for(const m of choices) {
       const b=e("button","mode-tab");b.type="button";b.dataset.mode=m.id;
-      add(b,m.id==="all"?overallIcon("tab-overall"):modeVisual(m,"tab-mode-icon"),e("span","",m.name));
+      add(b,m.id==="all"?modeVisual({id:"all",name:"Overall",image:"assets/overall-trophy.jpeg",icon:"🏆"},"tab-overall overall-trophy"):modeVisual(m,"tab-mode-icon"),e("span","",m.name));
       b.addEventListener("click",()=>{rankingMode=m.id;update()});
       add(modes,b);
     }
