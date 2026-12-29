@@ -19,7 +19,7 @@
     { min:0, name:"Rookie", key:"rookie", symbol:"·" }
   ];
   const achievementFor = total => achievements.find(a=>total>=a.min)||achievements[achievements.length-1];
-  const regions = ["EU","NA","SA","AS","ME","AU","AF"];
+  const regions = ["EU","NA"];
   const tierNames = Object.keys(points);
   const modeById = new Map(data.gamemodes.map(m => [m.id, m]));
   const validResults = data.results.filter(r => modeById.has(r.mode) && Object.hasOwn(points, r.tier) && regions.includes(r.region) && !Number.isNaN(Date.parse(r.date)));
