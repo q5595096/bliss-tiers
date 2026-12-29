@@ -479,7 +479,7 @@
     add(view,add(e("section","achievement-guide panel"),e("h2","","Achievement titles"),e("p","","Your title is determined by your overall points."),achievementList()));
   }
   const resourceSpecs = [
-    {id:"discord",title:"Discord",icon:"☏",description:"The official Bliss Tiers Discord is where you can find all the information you need, including gamemode details, rules and announcements. You can request tier tests, contact testers and stay up to date with the community.",accent:"discord"},
+    {id:"discord",title:"Discord",image:"assets/discord-icon.png",icon:"☏",description:"The official Bliss Tiers Discord is where you can find all the information you need, including gamemode details, rules and announcements. You can request tier tests, contact testers and stay up to date with the community.",accent:"discord"},
     {id:"minecraft-server",title:"Minecraft Server",icon:"▦",description:"Server address for Bliss Tiers.",accent:"minecraft"},
     {id:"affiliate-partners",title:"Affiliate Partners",icon:"∞",description:"Official community partners and affiliates.",accent:"partners"}
   ];
@@ -491,7 +491,9 @@
   }
   function resourceCard(spec,showTitle=true){
     const card=e("article","panel resource-card resource-"+spec.accent);
-    const heading=add(e("div","resource-card-heading"),e("span","resource-icon",spec.icon));
+    const icon=e("span","resource-icon");
+    if(spec.image){const img=e("img","resource-icon-image");img.src=spec.image;img.alt="";img.width=30;img.height=30;img.addEventListener("error",()=>{icon.textContent=spec.icon},{once:true});add(icon,img);}else icon.textContent=spec.icon;
+    const heading=add(e("div","resource-card-heading"),icon);
     heading.firstChild.setAttribute("aria-hidden","true");
     if(showTitle)add(heading,e("h2","",spec.title));
     add(card,heading);

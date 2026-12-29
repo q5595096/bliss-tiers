@@ -517,3 +517,5 @@ main{width:min(100%,var(--content-width));max-width:none;padding:26px 24px 24px}
 @media(max-width:760px){.resource-grid{grid-template-columns:1fr;gap:12px}.resource-card{padding:17px}}
 
 .resource-card .resource-discord-join{background:#5865f2;color:#fff;border-color:#7681ff;justify-content:center;min-height:44px;padding:10px 20px;font-weight:750}.resource-discord-join:focus-visible{outline:2px solid #c4caff;outline-offset:3px}
+
+.nav-resource-icon{display:block;width:24px;height:24px;object-fit:contain;image-rendering:auto}.resource-icon-image{display:block;width:30px;height:30px;object-fit:contain;image-rendering:auto}
