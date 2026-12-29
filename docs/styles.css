@@ -465,3 +465,21 @@ main{width:min(100%,var(--content-width));max-width:none;padding:26px 24px 24px}
 
 /* Preserve the supplied enchanted netherite sword animation in the drawer. */
 .nav-sword-icon{display:block;width:24px;height:24px;object-fit:contain;image-rendering:pixelated}
+
+
+/* The exact user-provided transparent achievement sheet, isolated with CSS
+   sprites so each rank appears independently without altering the artwork. */
+.achievement-mark.achievement-art{display:inline-block;flex:none;width:36px;height:36px;border:0;border-radius:0;background-color:transparent;background-image:url("assets/achievement-icons.png");background-repeat:no-repeat}
+.achievement-badge .achievement-mark.achievement-art{width:24px;height:24px}
+.compact-player-meta .achievement-mark.achievement-art{width:21px;height:21px}
+.profile-details .achievement-mark.achievement-art{width:29px;height:29px}
+.achievement-row.achievement-novice,.achievement-badge.achievement-novice{--achievement:#d2a7f6;--achievement-bg:#392849;--achievement-border:#76549a}
+.achievement-row.achievement-cadet,.achievement-badge.achievement-cadet{--achievement:#b0bbff;--achievement-bg:#292e4a;--achievement-border:#5968a3}
+@media(max-width:370px){.compact-player-meta .achievement-mark.achievement-art{width:19px;height:19px}}
+.achievement-art.art-rookie{background-size:890.16393% 296.72131%;background-position:1.03734% 50.41667%}
+.achievement-art.art-novice{background-size:890.16393% 296.72131%;background-position:15.81950% 50.41667%}
+.achievement-art.art-cadet{background-size:819.62264% 273.20755%;background-position:30.57158% 49.89107%}
+.achievement-art.art-specialist{background-size:741.29693% 247.09898%;background-position:46.46088% 49.76798%}
+.achievement-art.art-ace{background-size:685.17350% 228.39117%;background-position:63.66577% 49.75430%}
+.achievement-art.art-master{background-size:676.63551% 225.54517%;background-position:81.25338% 49.87593%}
+.achievement-art.art-grandmaster{background-size:668.30769% 222.76923%;background-position:99.24201% 47.86967%}

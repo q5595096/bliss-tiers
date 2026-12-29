@@ -105,7 +105,7 @@
   }
   const badge = tier => e("span","tier "+tier.toLowerCase(),tier);
   function achievementMark(a) {
-    const mark=e("span","achievement-mark",a.symbol);
+    const mark=e("span","achievement-mark achievement-art art-"+a.key);
     mark.setAttribute("aria-hidden","true");return mark;
   }
   function achievementBadge(total) {
