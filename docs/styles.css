@@ -483,3 +483,5 @@ main{width:min(100%,var(--content-width));max-width:none;padding:26px 24px 24px}
 .achievement-art.art-ace{background-size:685.17350% 228.39117%;background-position:63.66577% 49.75430%}
 .achievement-art.art-master{background-size:676.63551% 225.54517%;background-position:81.25338% 49.87593%}
 .achievement-art.art-grandmaster{background-size:668.30769% 222.76923%;background-position:99.24201% 47.86967%}
+
+.nav-tester-icon{display:block;width:24px;height:24px;object-fit:contain;image-rendering:auto}
