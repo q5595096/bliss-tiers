@@ -464,7 +464,7 @@ main{width:min(100%,var(--content-width));max-width:none;padding:26px 24px 24px}
 .overall-trophy .mode-image{border-radius:0;max-width:27px;max-height:27px;image-rendering:auto}
 
 /* Preserve the supplied enchanted netherite sword animation in the drawer. */
-.nav-sword-icon{display:block;width:24px;height:24px;object-fit:contain;image-rendering:pixelated}
+.nav-sword-icon{display:block;width:24px;height:24px;object-fit:contain;image-rendering:auto}
 
 
 /* The exact user-provided transparent achievement sheet, isolated with CSS
