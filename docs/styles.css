@@ -519,3 +519,13 @@ main{width:min(100%,var(--content-width));max-width:none;padding:26px 24px 24px}
 .resource-card .resource-discord-join{background:#5865f2;color:#fff;border-color:#7681ff;justify-content:center;min-height:44px;padding:10px 20px;font-weight:750}.resource-discord-join:focus-visible{outline:2px solid #c4caff;outline-offset:3px}
 
 .nav-resource-icon{display:block;width:24px;height:24px;object-fit:contain;image-rendering:auto}.resource-icon-image{display:block;width:30px;height:30px;object-fit:contain;image-rendering:auto}
+
+/* Discord community banner */
+.discord-hero{overflow:hidden;border:1px solid #554263;border-radius:16px;background:linear-gradient(145deg,#241c34,#191b29 70%);box-shadow:0 12px 35px #0a071b33}
+.discord-hero-banner{display:block;width:100%;height:auto;max-height:430px;object-fit:cover;object-position:center;background:#ffebaf;border-bottom:1px solid #76515f}
+.discord-hero-body.resource-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:24px;gap:15px 20px;background:none;border:0;border-radius:0}
+.discord-hero-body .resource-card-heading{min-width:0}
+.discord-hero-body .resource-card-heading h2{font-size:clamp(17px,2.1vw,22px);color:var(--text);font-weight:780}
+.discord-hero-body .resource-description{grid-column:1/-1;max-width:76ch;font-size:14px;line-height:1.75;color:#b9b5ca}
+.discord-hero-body .resource-discord-join{min-width:156px;box-shadow:0 4px 18px #5865f22c}
+@media(max-width:600px){.discord-hero{border-radius:13px}.discord-hero-body.resource-card{grid-template-columns:1fr;padding:17px;gap:12px}.discord-hero-body .resource-discord-join{width:100%;min-height:44px}.discord-hero-body .resource-description{font-size:13px}}
