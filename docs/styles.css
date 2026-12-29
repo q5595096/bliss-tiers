@@ -553,3 +553,14 @@ main{width:min(100%,var(--content-width));max-width:none;padding:26px 24px 24px}
 @media(max-width:700px){.affiliate-body{padding:17px;gap:14px}.affiliate-servers{grid-template-columns:1fr}.affiliate-body .affiliate-join{width:100%;justify-self:stretch}.affiliate-description{font-size:13px}}
 
 .discord-invite-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;max-width:100%}.discord-invite-actions .discord-copy-invite{min-height:44px;justify-content:center}.discord-invite-feedback{overflow-wrap:anywhere;user-select:all;max-width:100%}.discord-invite-feedback:empty{display:none}@media(max-width:600px){.discord-hero-body .discord-invite-actions{width:100%}.discord-hero-body .discord-copy-invite{width:100%}}
+
+/* Tier palette: gold, silver, bronze and red ladder. */
+.tier.ht1{background:#fff0bd;color:#76500a;border-color:#e8c66c}
+.tier.lt1{background:#9a6b16;color:#fff0c4;border-color:#c08c2c}
+.tier.ht2{background:#edf1f7;color:#465267;border-color:#c5cfdd}
+.tier.lt2{background:#687487;color:#f2f5fa;border-color:#8996aa}
+.tier.ht3{background:#f1c7a6;color:#754126;border-color:#d99b70}
+.tier.lt3{background:#925333;color:#ffe0c8;border-color:#b77750}
+.tier.ht4{background:#f17a7a;color:#641d26;border-color:#ff9b9b}
+.tier.ht5,.tier.lt4{background:#bd454f;color:#ffe0e2;border-color:#db6871}
+.tier.lt5{background:#702631;color:#ffd9dd;border-color:#9c3d49}
