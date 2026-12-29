@@ -462,3 +462,6 @@ main{width:min(100%,var(--content-width));max-width:none;padding:26px 24px 24px}
 /* Use the supplied trophy artwork unchanged, in a small cream-backed tile. */
 .overall-trophy{background:#fffaf0;border:1px solid #dcbf82;padding:2px;overflow:hidden}
 .overall-trophy .mode-image{border-radius:3px;max-width:100%;max-height:100%;image-rendering:auto}
+
+/* Preserve the supplied enchanted netherite sword animation in the drawer. */
+.nav-sword-icon{display:block;width:24px;height:24px;object-fit:contain;image-rendering:pixelated}
