@@ -529,3 +529,5 @@ main{width:min(100%,var(--content-width));max-width:none;padding:26px 24px 24px}
 .discord-hero-body .resource-description{grid-column:1/-1;max-width:76ch;font-size:14px;line-height:1.75;color:#b9b5ca}
 .discord-hero-body .resource-discord-join{min-width:156px;box-shadow:0 4px 18px #5865f22c}
 @media(max-width:600px){.discord-hero{border-radius:13px}.discord-hero-body.resource-card{grid-template-columns:1fr;padding:17px;gap:12px}.discord-hero-body .resource-discord-join{width:100%;min-height:44px}.discord-hero-body .resource-description{font-size:13px}}
+
+.minecraft-hero{border-color:#5b4b37;background:linear-gradient(145deg,#29251e,#191b29 70%)}.minecraft-hero .discord-hero-banner{background:#24201b;border-bottom-color:#6e5739}.minecraft-hero-body.resource-card{grid-template-columns:1fr}.minecraft-hero-body .resource-status{justify-self:start}

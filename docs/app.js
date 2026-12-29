@@ -540,11 +540,13 @@
     const spec=resourceSpecs.find(item=>item.id===id);
     add(view,add(e("div","page-heading"),e("h1","",spec.title)));
     const card=resourceCard(spec,false);
-    if(id!=="discord"){add(view,card);return;}
-    const banner=e("img","discord-hero-banner");banner.src="assets/discord-banner.webp";banner.alt="Bliss Tiers pink gem logo on a golden wave background";banner.width=1536;banner.height=704;banner.decoding="async";
+    if(id!=="discord"&&id!=="minecraft-server"){add(view,card);return;}
+    const minecraft=id==="minecraft-server";
+    const banner=e("img","discord-hero-banner");banner.src=minecraft?"assets/minecraft-server-banner.webp":"assets/discord-banner.webp";banner.alt=minecraft?"Bliss PvP Club gold logo on a black and gold wave background":"Bliss Tiers pink gem logo on a golden wave background";banner.width=1536;banner.height=704;banner.decoding="async";
     card.classList.remove("panel");card.classList.add("discord-hero-body");
-    add(card.querySelector(".resource-card-heading"),e("h2","","Bliss Tiers Community"));
-    add(view,add(e("section","panel discord-hero"),banner,card));
+    if(minecraft)card.classList.add("minecraft-hero-body");
+    add(card.querySelector(".resource-card-heading"),e("h2","",minecraft?"Bliss PvP Club":"Bliss Tiers Community"));
+    add(view,add(e("section","panel discord-hero"+(minecraft?" minecraft-hero":"")),banner,card));
   }
   const renderers={overview:renderOverview,rankings:renderRankings,gamemodes:renderGamemodes,results:renderResults,testers:renderTesters,tiers:renderTiers,resources:renderResources,discord:()=>renderResource("discord"),"minecraft-server":()=>renderResource("minecraft-server"),"affiliate-partners":()=>renderResource("affiliate-partners")};
   function render() {
