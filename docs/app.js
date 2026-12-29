@@ -480,7 +480,7 @@
   }
   const resourceSpecs = [
     {id:"discord",title:"Discord",image:"assets/discord-icon.png",icon:"☏",description:"The official Bliss Tiers Discord is where you can find all the information you need, including gamemode details, rules and announcements. You can request tier tests, contact testers and stay up to date with the community.",accent:"discord"},
-    {id:"minecraft-server",title:"Minecraft Server",icon:"▦",description:"Server address for Bliss Tiers.",accent:"minecraft"},
+    {id:"minecraft-server",title:"Minecraft Server",image:"assets/minecraft-server-icon.png",icon:"▦",description:"Server address for Bliss Tiers.",accent:"minecraft"},
     {id:"affiliate-partners",title:"Affiliate Partners",icon:"∞",description:"Official community partners and affiliates.",accent:"partners"}
   ];
   const httpsResource = value => {
