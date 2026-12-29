@@ -536,7 +536,14 @@
     if(spec.id==="discord"){
       const url=httpsResource(raw.discordUrl);
       if(url&&["discord.gg","discord.com","www.discord.com"].includes(url.hostname)){
-        const join=externalResource("Join Discord ↗",url);join.classList.add("resource-discord-join");add(card,join);available=true;
+        const join=link("Join Discord ↗",url.href,"button secondary resource-action resource-discord-join");
+        const copy=e("button","button secondary resource-action discord-copy-invite","Copy invite"),feedback=e("span","resource-feedback discord-invite-feedback");
+        copy.type="button";feedback.setAttribute("role","status");
+        copy.addEventListener("click",async()=>{
+          try{await navigator.clipboard.writeText(url.href);feedback.textContent="Invite copied!";}
+          catch{feedback.textContent=url.href;}
+        });
+        add(card,add(e("div","discord-invite-actions"),join,copy,feedback));available=true;
       }
     }
     if(spec.id==="discord")add(card,e("p","resource-description",spec.description));

@@ -551,3 +551,5 @@ main{width:min(100%,var(--content-width));max-width:none;padding:26px 24px 24px}
 .affiliate-server .resource-feedback:empty{display:none}
 .affiliate-body .affiliate-join{justify-self:start;background:#5865f2;color:#fff;border-color:#7681ff;justify-content:center;min-height:44px;padding:10px 20px;font-weight:750}
 @media(max-width:700px){.affiliate-body{padding:17px;gap:14px}.affiliate-servers{grid-template-columns:1fr}.affiliate-body .affiliate-join{width:100%;justify-self:stretch}.affiliate-description{font-size:13px}}
+
+.discord-invite-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;max-width:100%}.discord-invite-actions .discord-copy-invite{min-height:44px;justify-content:center}.discord-invite-feedback{overflow-wrap:anywhere;user-select:all;max-width:100%}.discord-invite-feedback:empty{display:none}@media(max-width:600px){.discord-hero-body .discord-invite-actions{width:100%}.discord-hero-body .discord-copy-invite{width:100%}}
