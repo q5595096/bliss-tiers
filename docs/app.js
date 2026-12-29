@@ -482,7 +482,7 @@
     {id:"discord",title:"Discord",image:"assets/discord-icon.png",icon:"☏",description:"The official Bliss Tiers Discord is where you can find all the information you need, including gamemode details, rules and announcements. You can request tier tests, contact testers and stay up to date with the community.",accent:"discord"},
     {id:"minecraft-server",title:"Minecraft Server",image:"assets/minecraft-server-icon.png",icon:"▦",description:"Server address for Bliss Tiers.",accent:"minecraft"},
     {id:"affiliate-partners",title:"Affiliate Partners",icon:"∞",description:"Official community partners and affiliates.",accent:"partners"},
-    {id:"tiertagger",title:"Tiertagger",icon:"⌁",description:"A dedicated tier-tagging tool for the Bliss Tiers community. Tiertagger is currently in development and will be released soon.",accent:"tiertagger"}
+    {id:"tiertagger",title:"Tiertagger",image:"assets/tiertagger-icon.png",icon:"⌁",description:"A dedicated tier-tagging tool for the Bliss Tiers community. Tiertagger is currently in development and will be released soon.",accent:"tiertagger"}
   ];
   const httpsResource = value => {
     try {const url=new URL(value);return url.protocol==="https:"&&!url.username&&!url.password?url:null;}catch{return null;}
