@@ -3,7 +3,20 @@ window.BLISS_DATA = {
   "season": "Pre-season",
   "discordUrl": "https://discord.gg/p4s5PnwBu7",
   "minecraftServer": "",
-  "affiliatePartners": [],
+  "affiliatePartners": [
+    {
+      "name": "Blissbound",
+      "tagline": "Main survival server of Bliss Tiers",
+      "description": "Blissbound is an economy-focused SMP that brings a unique twist to Minecraft survival with Bliss Gems and mythical items. Build, trade and progress in a world with an in-game economy and custom items.",
+      "banner": "assets/blissbound-banner.webp",
+      "bannerAlt": "Blissbound turquoise and white logo on a blue wave background",
+      "discordUrl": "https://discord.gg/hxJ5prQzqJ",
+      "servers": [
+        {"name": "Main Server", "address": "blissbound.mcsh.gg"},
+        {"name": "Test Server", "address": "blisstestserver.fgh.wtf"}
+      ]
+    }
+  ],
   "gamemodes": [
     {
       "id": "auratus",

@@ -489,6 +489,40 @@
   function externalResource(text,url){
     const a=link(text,url.href,"button secondary resource-action");a.target="_blank";a.rel="noopener noreferrer";return a;
   }
+  const listedPartners=()=> (Array.isArray(raw.affiliatePartners)?raw.affiliatePartners:[]).filter(p=>p&&typeof p.name==="string"&&p.name.trim());
+  function partnerServerRow(server){
+    const row=e("div","affiliate-server"),name=typeof server.name==="string"?server.name:"Server",address=server.address.trim();
+    const code=e("code","resource-address",address),copy=e("button","button secondary resource-action affiliate-copy","Copy IP"),feedback=e("span","resource-feedback");
+    copy.type="button";copy.setAttribute("aria-label","Copy "+name+" IP");feedback.setAttribute("role","status");
+    copy.addEventListener("click",async()=>{
+      try{await navigator.clipboard.writeText(address);feedback.textContent="Copied!";}
+      catch{feedback.textContent="Select and copy the address above.";}
+    });
+    add(row,e("strong","affiliate-server-label",name),add(e("div","affiliate-server-address"),code,copy),feedback);
+    return row;
+  }
+  function affiliateCard(partner){
+    const card=e("article","panel discord-hero affiliate-hero");
+    if(typeof partner.banner==="string"&&/^assets\/[a-zA-Z0-9_-]+\.(png|webp|jpg|jpeg|gif)$/i.test(partner.banner)){
+      const banner=e("img","discord-hero-banner");banner.src=partner.banner;banner.alt=partner.bannerAlt||partner.name;banner.width=1536;banner.height=699;banner.decoding="async";add(card,banner);
+    }
+    const body=e("div","affiliate-body");
+    const header=add(e("div","affiliate-heading"),e("h2","",partner.name));
+    if(partner.tagline)add(header,e("p","affiliate-tagline",partner.tagline));
+    add(body,header);
+    if(partner.description)add(body,e("p","resource-description affiliate-description",partner.description));
+    const grid=e("div","affiliate-servers");
+    for(const server of (Array.isArray(partner.servers)?partner.servers:[])){
+      if(server&&typeof server.address==="string"&&server.address.trim())add(grid,partnerServerRow(server));
+    }
+    if(grid.children.length)add(body,grid);
+    const discord=httpsResource(partner.discordUrl);
+    if(discord&&["discord.gg","discord.com","www.discord.com"].includes(discord.hostname)){
+      const join=externalResource("Join "+partner.name+" Discord ↗",discord);join.classList.add("resource-discord-join","affiliate-join");add(body,join);
+    }
+    const site=httpsResource(partner.url);if(site)add(body,externalResource("Visit "+partner.name+" ↗",site));
+    return add(card,body);
+  }
   function resourceCard(spec,showTitle=true){
     const card=e("article","panel resource-card resource-"+spec.accent);
     const icon=e("span","resource-icon");
@@ -520,10 +554,8 @@
     }
     if(spec.id==="affiliate-partners"){
       const list=e("ul","resource-partners");
-      for(const partner of (Array.isArray(raw.affiliatePartners)?raw.affiliatePartners:[])){
-        if(!partner||typeof partner.name!=="string"||!partner.name.trim())continue;
-        const url=httpsResource(partner.url);
-        add(list,add(e("li","resource-partner"),url?externalResource(partner.name+" ↗",url):e("strong","",partner.name)));
+      for(const partner of listedPartners()){
+        add(list,add(e("li","resource-partner"),link(partner.name+" →","#affiliate-partners","button secondary resource-action")));
       }
       if(list.children.length){add(card,list);available=true;}
     }
@@ -539,6 +571,7 @@
   function renderResource(id){
     const spec=resourceSpecs.find(item=>item.id===id);
     add(view,add(e("div","page-heading"),e("h1","",spec.title)));
+    if(id==="affiliate-partners"&&listedPartners().length){const list=e("div","affiliate-grid");for(const partner of listedPartners())add(list,affiliateCard(partner));add(view,list);return;}
     const card=resourceCard(spec,false);
     if(id!=="discord"&&id!=="minecraft-server"){add(view,card);return;}
     const minecraft=id==="minecraft-server";

@@ -533,3 +533,21 @@ main{width:min(100%,var(--content-width));max-width:none;padding:26px 24px 24px}
 .minecraft-hero{border-color:#5b4b37;background:linear-gradient(145deg,#29251e,#191b29 70%)}.minecraft-hero .discord-hero-banner{background:#24201b;border-bottom-color:#6e5739}.minecraft-hero-body.resource-card{grid-template-columns:1fr}.minecraft-hero-body .resource-status{justify-self:start}
 
 .nav-minecraft-icon,.resource-minecraft .resource-icon-image{image-rendering:pixelated}
+
+/* Affiliate partner announcements */
+.affiliate-grid{display:grid;gap:18px}
+.affiliate-hero{border-color:#3e607b;background:linear-gradient(150deg,#1d3043,#191b29 68%)}
+.affiliate-hero .discord-hero-banner{background:#96b9f5;border-bottom-color:#446c91}
+.affiliate-body{padding:24px;display:grid;gap:17px}
+.affiliate-heading h2{margin:0;color:var(--text);font-size:clamp(20px,2.4vw,27px);line-height:1.2}
+.affiliate-tagline{margin:5px 0 0;color:#a8d7f0;font-size:13px;font-weight:650}
+.affiliate-description{font-size:14px;line-height:1.75;max-width:76ch;color:#b9c5d8}
+.affiliate-servers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.affiliate-server{display:flex;flex-direction:column;gap:9px;min-width:0;padding:14px;border:1px solid #3a4b64;border-radius:11px;background:#191e2e}
+.affiliate-server-label{font-size:13px;color:#bedbf6}
+.affiliate-server-address{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.affiliate-server-address .resource-address{flex:1;min-width:0;white-space:normal;font-size:12px}
+.affiliate-server-address .affiliate-copy{padding:9px 10px;justify-content:center;flex:none;font-size:12px}
+.affiliate-server .resource-feedback:empty{display:none}
+.affiliate-body .affiliate-join{justify-self:start;background:#5865f2;color:#fff;border-color:#7681ff;justify-content:center;min-height:44px;padding:10px 20px;font-weight:750}
+@media(max-width:700px){.affiliate-body{padding:17px;gap:14px}.affiliate-servers{grid-template-columns:1fr}.affiliate-body .affiliate-join{width:100%;justify-self:stretch}.affiliate-description{font-size:13px}}
