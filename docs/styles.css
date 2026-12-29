@@ -489,3 +489,5 @@ main{width:min(100%,var(--content-width));max-width:none;padding:26px 24px 24px}
 .nav-results-icon{display:block;width:24px;height:24px;object-fit:contain;image-rendering:auto}
 
 .nav-tier-guide-icon{display:block;width:24px;height:24px;object-fit:contain;image-rendering:auto}
+
+.nav-overview-icon{display:block;width:24px;height:24px;object-fit:contain;image-rendering:auto}
