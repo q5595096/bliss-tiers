@@ -2,7 +2,7 @@
 window.BLISS_DATA = {
   "season": "Pre-season",
   "discordUrl": "https://discord.gg/p4s5PnwBu7",
-  "minecraftServer": "",
+  "minecraftServer": "blisspvp.club",
   "affiliatePartners": [
     {
       "name": "Blissbound",
